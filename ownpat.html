@@ -11714,5 +11714,1548 @@ case "lhSettings":
  if(db)updateButtons();
 })();
 </script>
+ <style id="ray-calendar-event-ui-style">
+/* 新月曆／事件介面；不影響病歷及列印 */
+#modal:has(.gc-calendar-root){
+ width:min(1320px,97vw);
+ padding:18px;
+}
+#modal:has(.gc-event-root){
+ width:min(760px,95vw);
+ padding:20px;
+}
+
+.gc-root{
+ --gc-blue:#2859c5;
+ --gc-fill:#f0f3f8;
+}
+.gc-root .notice{
+ white-space:normal;
+}
+.gc-root .gc-text{
+ white-space:pre-wrap;
+ overflow-wrap:anywhere;
+ line-height:1.65;
+}
+.gc-toolbar{
+ display:flex;
+ gap:8px;
+ align-items:center;
+ flex-wrap:wrap;
+ margin-bottom:14px;
+}
+.gc-toolbar h3{
+ margin:0 12px 0 0;
+ font-size:21px;
+}
+.gc-toolbar input,
+.gc-toolbar select{
+ width:auto;
+}
+.gc-toolbar input[type=month]{
+ max-width:175px;
+}
+.gc-toolbar select{
+ max-width:280px;
+}
+.gc-toolbar .gc-spacer{
+ flex:1;
+}
+.gc-tabs{
+ display:flex;
+ gap:6px;
+ flex-wrap:wrap;
+ margin-bottom:14px;
+}
+.gc-tabs button{
+ border:0;
+ background:transparent;
+}
+.gc-tabs button.active{
+ background:#eaf0ff;
+ color:var(--gc-blue);
+ font-weight:bold;
+}
+.gc-scroll{
+ overflow:auto;
+ border:1px solid var(--line);
+ border-radius:12px;
+}
+.gc-calendar{
+ display:grid;
+ grid-template-columns:repeat(7,minmax(0,1fr));
+ min-width:770px;
+ background:var(--line);
+ gap:1px;
+}
+.gc-weekday{
+ padding:10px;
+ text-align:center;
+ background:#f7f9fc;
+ color:var(--muted);
+ font-size:12px;
+ font-weight:bold;
+}
+.gc-day{
+ background:white;
+ min-height:125px;
+ padding:7px;
+ cursor:pointer;
+ min-width:0;
+}
+.gc-day:hover{
+ background:#fafcff;
+}
+.gc-day.outside{
+ background:#f7f8fa;
+}
+.gc-day.outside .gc-date{
+ color:#819099;
+}
+.gc-day.leave{
+ background:#fffbef;
+}
+.gc-date{
+ display:block;
+ margin:0 auto 6px;
+ min-width:30px;
+ min-height:30px;
+ padding:3px;
+ border:0;
+ border-radius:50%;
+ background:transparent;
+ font-weight:bold;
+}
+.gc-day.today .gc-date{
+ background:var(--gc-blue);
+ color:white;
+}
+.gc-event{
+ display:block;
+ width:100%;
+ margin:4px 0 0;
+ min-height:0;
+ padding:5px 7px;
+ border:0;
+ border-left:4px solid var(--event-color,#376aaf);
+ border-radius:5px;
+ background:#eef3fa;
+ text-align:left;
+ font-size:12px;
+ line-height:1.5;
+ overflow-wrap:anywhere;
+}
+.gc-event:hover:not(:disabled){
+ background:#e3ebf8;
+}
+.gc-event small{
+ display:block;
+ font-size:11px;
+ color:#526776;
+}
+.gc-event.cancelled{
+ opacity:.55;
+ text-decoration:line-through;
+}
+.gc-event.gc-leave{
+ background:#fff0c4;
+ border-left-color:#c69624;
+ color:#735015;
+}
+.gc-summary{
+ margin-top:12px;
+ padding:10px 12px;
+ border:1px solid var(--line);
+ border-radius:9px;
+ background:#f8fafb;
+}
+.gc-summary>summary{
+ font-weight:normal;
+ font-size:12px;
+}
+.gc-event-root .field{
+ margin-bottom:12px;
+}
+.gc-event-root input,
+.gc-event-root select,
+.gc-event-root textarea{
+ background:var(--gc-fill);
+ border:1px solid transparent;
+ padding:11px 12px;
+}
+.gc-event-root input:focus,
+.gc-event-root select:focus,
+.gc-event-root textarea:focus{
+ background:#e9effa;
+ border-color:#9fb5df;
+}
+.gc-event-root input[type=checkbox]{
+ padding:0;
+}
+.gc-event-root .gc-dates{
+ display:grid;
+ grid-template-columns:1fr 115px 25px 1fr 115px;
+ align-items:end;
+ gap:8px;
+}
+.gc-event-root .gc-dates .field{
+ margin:0;
+}
+.gc-arrow{
+ text-align:center;
+ padding-bottom:12px;
+ color:var(--muted);
+}
+.gc-event-root .gc-dates.all-day{
+ grid-template-columns:1fr 25px 1fr;
+}
+.gc-repeat-row{
+ display:grid;
+ grid-template-columns:1fr 1fr;
+ gap:12px;
+ margin-top:15px;
+}
+.gc-weekdays{
+ display:flex;
+ flex-wrap:wrap;
+ gap:6px;
+ margin:8px 0 12px;
+}
+.gc-weekdays label{
+ display:flex;
+ gap:5px;
+ align-items:center;
+ padding:7px 10px;
+ border:1px solid var(--line);
+ border-radius:20px;
+ background:#fff;
+ cursor:pointer;
+ margin:0;
+}
+.gc-weekdays label:has(input:checked){
+ background:#eaf0ff;
+ border-color:#91a9db;
+ color:var(--gc-blue);
+}
+.gc-event-root .gc-advanced{
+ padding:13px;
+ border:1px solid var(--line);
+ border-radius:9px;
+ margin-top:12px;
+}
+.gc-event-root .gc-help{
+ font-size:12px;
+ color:var(--muted);
+ line-height:1.65;
+ margin:8px 0;
+}
+.gc-preview{
+ padding:10px 12px;
+ background:#f3f7fb;
+ border-radius:8px;
+ margin-top:14px;
+ font-size:12px;
+ line-height:1.7;
+}
+.gc-preview.error{
+ background:var(--badbg);
+ color:var(--bad);
+}
+.gc-event-root .modal-footer{
+ position:sticky;
+ bottom:-20px;
+ background:white;
+ padding:14px 0;
+ margin-bottom:0;
+}
+.gc-event-root .gc-cancel{
+ margin-right:auto;
+}
+@media(max-width:650px){
+ .gc-event-root .gc-dates{
+  grid-template-columns:1fr 105px;
+ }
+ .gc-arrow{
+  display:none;
+ }
+ .gc-event-root .gc-dates.all-day{
+  grid-template-columns:1fr;
+ }
+ .gc-repeat-row{
+  grid-template-columns:1fr;
+ }
+ .gc-toolbar .gc-spacer{
+  display:none;
+ }
+ .gc-toolbar h3{
+  width:100%;
+ }
+}
+</style>
+
+<script id="ray-calendar-event-ui-script">
+"use strict";
+
+(function installCalendarEventUI(){
+ if(window.__rayCalendarEventUIInstalled)return;
+
+ const original={
+  dwScreen,
+  dwReadFilters,
+  dispatch
+ };
+
+ const DAYS=["日","一","二","三","四","五","六"];
+
+ const REPEATS={
+  none:"不重複",
+  daily:"每日",
+  weekly:"每週同一星期",
+  weekdays:"星期一至五",
+  weekend:"星期六、日",
+  monthlyDate:"每月同一日期",
+  monthlyWeekday:"每月第幾個星期幾",
+  yearly:"每年同一日期",
+  custom:"自訂：每隔幾週"
+ };
+
+ let previewTimer=null;
+ let lastClinic="";
+ let clinicSession="";
+
+ function readable(){
+  assert(db&&cloud.session,"請先登入。");
+ }
+
+ function writable(){
+  readable();
+  assert(
+   !busy&&!printing&&!composing&&!conflict&&!uncertain,
+   "目前不能修改；請先完成輸入或處理儲存問題。"
+  );
+ }
+
+ function leaveOn(w,date){
+  return (w.daysOff||[]).find(
+   x=>x.state==="active"&&x.date===date
+  );
+ }
+
+ function touches(s,date){
+  if(s.status==="cancelled")return false;
+
+  const a=dwDT(date+"T00:00");
+  const b=a+86400000;
+
+  const hit=(start,end)=>
+   dwDT(start)<b&&dwDT(end)>a;
+
+  return hit(s.start,s.end)||
+   (
+    !!s.actualStart&&
+    hit(s.actualStart,s.actualEnd)
+   );
+ }
+
+ function field(label,id,value="",type="text",extra=""){
+  return dwField(label,id,value,type,extra);
+ }
+
+ function select(label,id,value,options){
+  return dwSelect(label,id,value,options);
+ }
+
+ function area(label,id,value="",max=200000){
+  return `
+   <div class="field">
+    <label for="${id}">${E(label)}</label>
+    <textarea id="${id}" maxlength="${max}">${E(value)}</textarea>
+   </div>`;
+ }
+
+ function defaultDate(){
+  return dwState.month===today().slice(0,7)
+   ?today()
+   :dwState.month+"-01";
+ }
+
+ /*
+  * 保留原有非月曆頁面。
+  * 月曆改由本模組一次完成，不再由多層重畫。
+  */
+ dwReadFilters=function(){
+  if(modalState?.mode!=="gcCalendar"){
+   return original.dwReadFilters();
+  }
+
+  assert(dwMonthOK($("gcMonth").value),"月份無效。");
+  dwState.month=$("gcMonth").value;
+  dwState.clinic=$("gcClinic").value;
+  dwState.hideCancelled=$("gcHideCancelled").checked;
+ };
+
+ dwScreen=function(page=dwState.page,readFilters=false){
+  readable();
+
+  if(readFilters)dwReadFilters();
+
+  choice(page,Object.keys(DW_PAGES),"排班頁面");
+  dwState.page=page;
+
+  if(page!=="calendar"){
+   return original.dwScreen(page,false);
+  }
+
+  const w=dwRead();
+  const month=dwState.month;
+  const first=month+"-01";
+
+  /*
+   * 真正以星期日起頭，不只是改欄位文字。
+   */
+  const offset=new Date(first+"T12:00:00Z").getUTCDay();
+  const begin=dwDayAdd(first,-offset);
+
+  const stats=dwMonthStats(w,month,dwState.clinic);
+  const leaveCount=(w.daysOff||[]).filter(
+   x=>x.state==="active"&&x.date.slice(0,7)===month
+  ).length;
+
+  openModal("醫生排班",`
+   <div class="gc-root gc-calendar-root">
+    <div class="gc-tabs">
+     ${Object.entries(DW_PAGES).map(([key,label])=>`
+      <button data-act="dwView" data-page="${key}"
+       class="${key===page?"active":""}">${E(label)}</button>
+     `).join("")}
+    </div>
+
+    <div class="gc-toolbar">
+     <h3>${+month.slice(0,4)} 年 ${+month.slice(5,7)} 月</h3>
+     <button data-act="gcToday">今天</button>
+     <button data-act="dwPrev" aria-label="上一個月">‹</button>
+     <button data-act="dwNext" aria-label="下一個月">›</button>
+
+     <input id="gcMonth" type="month"
+      aria-label="月份" value="${E(month)}">
+
+     <select id="gcClinic" aria-label="工作地點">
+      <option value="">全部工作地點</option>
+      ${w.clinics.map(c=>`
+       <option value="${E(c.id)}"
+        ${c.id===dwState.clinic?"selected":""}>${E(c.name)}</option>
+      `).join("")}
+     </select>
+
+     <span class="gc-spacer"></span>
+
+     <button data-act="gcNew" class="primary">＋ 新增排班／休假</button>
+    </div>
+
+    <div class="row" style="margin-bottom:10px">
+     <label class="check" style="margin:0">
+      <input id="gcHideCancelled" type="checkbox"
+       ${dwState.hideCancelled?"checked":""}>
+      <span>隱藏已取消 duty</span>
+     </label>
+     <small>點日期新增；點 duty／休假修改。全部使用本地診所時間，不做時區轉換。</small>
+    </div>
+
+    <div class="gc-scroll">
+     <div class="gc-calendar">
+      ${DAYS.map(x=>`
+       <div class="gc-weekday">星期${x}</div>
+      `).join("")}
+
+      ${Array.from({length:42},(_,n)=>{
+       const date=dwDayAdd(begin,n);
+       const off=leaveOn(w,date);
+
+       const rows=w.shifts.filter(s=>{
+        if(dwState.clinic&&s.clinicId!==dwState.clinic)return false;
+        if(dwState.hideCancelled&&s.status==="cancelled")return false;
+
+        if(s.status==="cancelled"){
+         return s.start.slice(0,10)===date;
+        }
+
+        const a=dwDT(date+"T00:00");
+        const b=a+86400000;
+        return dwDT(s.start)<b&&dwDT(s.end)>a;
+       }).slice().sort((a,b)=>a.start.localeCompare(b.start));
+
+       return `
+        <section class="gc-day
+         ${date.slice(0,7)!==month?"outside":""}
+         ${date===today()?"today":""}
+         ${off?"leave":""}"
+         data-gc-date="${E(date)}">
+
+         <button class="gc-date" data-act="gcNew"
+          data-date="${E(date)}"
+          aria-label="${E(date)}，新增排班或休假">
+          ${+date.slice(8,10)}
+         </button>
+
+         ${off?`
+          <button class="gc-event gc-leave"
+           data-act="gcLeaveEdit" data-id="${E(off.id)}">
+           全天休假
+          </button>
+         `:""}
+
+         ${rows.map(s=>{
+          const c=dwClinic(w,s.clinicId);
+          const continuation=s.start.slice(0,10)!==date;
+          const cross=s.end.slice(0,10)!==s.start.slice(0,10);
+          const time=continuation
+           ?"續更 → "+s.end.slice(11)
+           :s.start.slice(11)+"–"+
+             (cross?"翌日 ":"")+s.end.slice(11);
+
+          return `
+           <button class="gc-event ${s.status==="cancelled"?"cancelled":""}"
+            style="--event-color:${c.color}"
+            data-act="dwEdit" data-id="${E(s.id)}"
+            title="${E(s.start.replace("T"," ")+" 至 "+s.end.replace("T"," "))}">
+            <strong>${E(time)}</strong>
+            <div>${E(c.name)}</div>
+            <small>${E(DW_STATUS[s.status])} · ${s.paidUnits/2} 小時</small>
+           </button>`;
+         }).join("")}
+        </section>`;
+      }).join("")}
+     </div>
+    </div>
+
+    <details class="gc-summary">
+     <summary>
+      本月 ${stats.count} 更 · ${stats.hours} 小時
+      · ${leaveCount} 日休假
+      · 已安排時薪保底 ${E(dwMoney(stats.minimumCents))}
+      — 展開統計
+     </summary>
+     ${dwStatsHTML(w,month,dwState.clinic)}
+     <p class="small">
+      休假適用全部工作地點；保底預算不代表已確認應收或已收款。
+      跨月 duty 計薪仍按原有規則歸入開始月份。
+     </p>
+    </details>
+   </div>
+  `,"gcCalendar");
+ };
+
+ function openEditor({
+  shiftId="",
+  leaveId="",
+  date="",
+  type="duty"
+ }={}){
+  readable();
+  dwReadFilters();
+
+  clearTimeout(previewTimer);
+
+  const w=dwRead();
+  const oldShift=shiftId?w.shifts.find(s=>s.id===shiftId):null;
+  const oldLeave=leaveId?(w.daysOff||[]).find(x=>x.id===leaveId):null;
+
+  assert(!shiftId||oldShift,"找不到 duty。");
+  assert(!leaveId||oldLeave?.state==="active","找不到有效休假。");
+
+  if(oldLeave)type="leave";
+
+  const day=oldShift?.start.slice(0,10)||oldLeave?.date||date||defaultDate();
+
+  if(clinicSession!==sessionId){
+   lastClinic="";
+   clinicSession=sessionId;
+  }
+
+  const clinicId=oldShift?.clinicId||
+   dwState.clinic||
+   lastClinic||
+   w.clinics[0].id;
+
+  const c=dwClinic(w,clinicId);
+
+  const locked=!!oldShift&&dwSettlement(
+   w,oldShift.clinicId,oldShift.start.slice(0,7)
+  )?.state==="confirmed";
+
+  const canWrite=!locked&&!conflict&&!uncertain;
+
+  const s=oldShift||{
+   start:day+"T09:00",
+   end:day+"T18:00",
+   status:"confirmed",
+   breakMinutes:c.breakMinutes,
+   paidUnits:Math.max(0,(540-c.breakMinutes)/30),
+   actualStart:"",
+   actualEnd:"",
+   overrideReason:"",
+   surgeryBase:"",
+   consultBase:"",
+   note:""
+  };
+
+  let manual=false;
+
+  if(oldShift){
+   try{
+    manual=oldShift.paidUnits*30!==dwDuration(oldShift);
+   }catch{
+    manual=true;
+   }
+  }
+
+  const repeatUntil=dwDayAdd(dwNextMonth(day.slice(0,7),3)+"-01",-1);
+  const weekday=new Date(day+"T12:00:00Z").getUTCDay();
+
+  openModal(
+   oldShift?"編輯 duty":oldLeave?"編輯全天休假":"新增排班／休假",
+   `
+    <div class="gc-root gc-event-root">
+     ${locked?`
+      <div class="notice">
+       此 duty 所屬月份已確認月結，目前只供查看。
+       如需修改，請先按原有流程重開月結。
+      </div>
+     `:""}
+
+     ${conflict||uncertain?`
+      <div class="notice error">工作區已停止寫入，目前只供查看。</div>
+     `:""}
+
+     ${oldShift?.seriesId?`
+      <p class="gc-help">
+       此 duty 由重複安排產生。今次只修改目前一更。
+      </p>
+     `:""}
+
+     ${oldLeave?`
+      <p class="gc-help">
+       今次只修改 ${E(oldLeave.date)} 這一日，其他休假不會改動。
+      </p>
+     `:""}
+
+     <fieldset ${canWrite?"":"disabled"}>
+      ${select("類型","gcType",type,{
+       duty:"Duty／診所工作",
+       leave:"全天休假"
+      })}
+
+      <div id="gcDates" class="gc-dates">
+       ${field("開始日期","gcFrom",day,"date")}
+       <div id="gcStartTimeWrap">
+        ${field("開始時間","gcStartTime",s.start.slice(11),"time")}
+       </div>
+
+       <div class="gc-arrow">→</div>
+
+       ${field(
+        "結束日期（包括當日）","gcTo",
+        oldLeave?oldLeave.date:s.end.slice(0,10),
+        "date"
+       )}
+
+       <div id="gcEndTimeWrap">
+        ${field("結束時間","gcEndTime",s.end.slice(11),"time")}
+       </div>
+      </div>
+
+      <div class="gc-repeat-row">
+       ${select("重複","gcRepeat","none",REPEATS)}
+       <div id="gcUntilWrap">
+        ${field("重複截止日期（包括当日）","gcUntil",repeatUntil,"date")}
+       </div>
+      </div>
+
+      <div id="gcCustomWrap">
+       ${field(
+        "每隔幾週","gcEvery","1","number",
+        'min="1" max="12" step="1"'
+       )}
+
+       <label>每週以下日子（星期日起計）</label>
+       <div class="gc-weekdays">
+        ${DAYS.map((label,n)=>`
+         <label>
+          <input type="checkbox" data-gc-weekday="${n}"
+           ${n===weekday?"checked":""}>
+          <span>${label}</span>
+         </label>
+        `).join("")}
+       </div>
+      </div>
+
+      <div id="gcDutyFields" style="margin-top:16px">
+       ${select(
+        "工作地點","gcEventClinic",clinicId,
+        Object.fromEntries(w.clinics.map(c=>[c.id,c.name]))
+       )}
+
+       <div class="grid">
+        ${select("狀態","gcStatus",s.status,DW_STATUS)}
+        ${field(
+         "無薪休息／食飯（分鐘）","gcBreak",s.breakMinutes,
+         "number",'min="0" max="1440" step="1"'
+        )}
+       </div>
+      </div>
+
+      ${area(
+       "描述／內部備註","gcNote",
+       oldLeave?oldLeave.note:s.note,
+       type==="leave"?1000:200000
+      )}
+
+      <details id="gcAdvanced" class="gc-advanced"
+       ${s.status==="completed"||manual?"open":""}>
+       <summary>實際工作時間、計薪修正及分成</summary>
+
+       <div class="grid">
+        ${field("實際開始","gcActualStart",s.actualStart,"datetime-local")}
+        ${field("實際結束","gcActualEnd",s.actualEnd,"datetime-local")}
+       </div>
+
+       <button data-act="gcCopyActual">
+        將原定 duty 時間填入實際時間
+       </button>
+
+       <label class="check">
+        <input id="gcManualHours" type="checkbox" ${manual?"checked":""}>
+        <span>人手設定計薪時數；否則按時間減休息自動計算</span>
+       </label>
+
+       ${field(
+        "計薪時數（0.5 小時單位）","gcHours",s.paidUnits/2,
+        "number",'min="0" max="24" step="0.5"'
+       )}
+
+       ${area("計薪時數修正原因","gcOverride",s.overrideReason,2000)}
+
+       <div class="grid">
+        ${field(
+         "逐更手術費基數 HKD","gcSurgery",s.surgeryBase,
+         "number",'min="0" step="0.01"'
+        )}
+        ${field(
+         "逐更診金基數 HKD","gcConsult",s.consultBase,
+         "number",'min="0" step="0.01"'
+        )}
+       </div>
+
+       <p class="gc-help">
+        只有月結採用「逐更加總」時才計入以上基數。
+        重複新增 duty 不可預填實際時間或複製分成收入。
+       </p>
+      </details>
+
+      <div id="gcOverlapWrap">
+       ${area(
+        "單更重疊例外原因（有重疊時必填）",
+        "gcOverlapReason","",2000
+       )}
+      </div>
+
+      <div id="gcCancelWrap">
+       ${oldLeave?`
+        <label class="check">
+         <input id="gcRemoveLeave" type="checkbox">
+         <span>撤銷目前這一天休假；保留歷史紀錄</span>
+        </label>
+       `:""}
+
+       ${area("取消 duty／撤銷休假原因","gcCancelReason","",2000)}
+      </div>
+
+      <div id="gcPreview" class="gc-preview" role="status"
+       aria-live="polite"></div>
+
+      <label id="gcBatchWrap" class="check">
+       <input id="gcBatchConfirm" type="checkbox">
+       <span>
+        我已核對下方預覽的日期及數量，確認一次保存這批安排。
+       </span>
+      </label>
+     </fieldset>
+
+     <div class="modal-footer">
+      <button data-act="gcBack">返回月曆</button>
+      ${canWrite?`
+       <button data-act="gcSave" class="primary">保存</button>
+      `:""}
+     </div>
+    </div>
+   `,
+   "gcEvent",
+   {editable:canWrite,saveAction:canWrite?"gcSave":""}
+  );
+
+  modalState.gc={
+   expectedWork:serial(w),
+   oldShift:oldShift?C(oldShift):null,
+   oldLeave:oldLeave?C(oldLeave):null,
+   locked
+  };
+
+  /*
+   * 已有事項不能在 duty／休假之間轉換。
+   * 避免將工作及財務資料錯當成休假。
+   */
+  $("gcType").disabled=!!oldShift||!!oldLeave||!canWrite;
+  $("gcRepeat").disabled=!!oldShift||!!oldLeave||!canWrite;
+
+  syncEditor();
+  previewEvent();
+
+  /*
+   * 初始自動時數及顯示狀態納入原本未保存比較起點。
+   */
+  modalState.initial=formSnapshot();
+ }
+
+ function isLeave(){
+  return $("gcType").value==="leave";
+ }
+
+ function syncEditor(){
+  if(modalState?.mode!=="gcEvent")return;
+
+  const leave=isLeave();
+  const repeat=$("gcRepeat").value!=="none";
+  const ctx=modalState.gc;
+  const removing=!!$("gcRemoveLeave")?.checked;
+  const cancelling=!leave&&
+   $("gcStatus").value==="cancelled"&&
+   ctx.oldShift?.status!=="cancelled";
+
+  $("gcDates").classList.toggle("all-day",leave);
+  $("gcStartTimeWrap").hidden=leave;
+  $("gcEndTimeWrap").hidden=leave;
+  $("gcDutyFields").hidden=leave;
+  $("gcAdvanced").hidden=leave;
+  $("gcUntilWrap").hidden=!repeat;
+  $("gcCustomWrap").hidden=$("gcRepeat").value!=="custom";
+  $("gcCancelWrap").hidden=!ctx.oldLeave&&!cancelling;
+  $("gcCancelReason").closest(".field").hidden=!removing&&!cancelling;
+
+  $("gcNote").maxLength=leave?1000:200000;
+
+  const hours=$("gcHours");
+  hours.readOnly=!$("gcManualHours").checked;
+
+  if(!leave&&!ctx.locked&&!$("gcManualHours").checked){
+   try{
+    assert(T($("gcBreak").value)!=="","請填休息分鐘。");
+
+    const minutes=dwDuration({
+     start:$("gcFrom").value+"T"+$("gcStartTime").value,
+     end:$("gcTo").value+"T"+$("gcEndTime").value,
+     actualStart:$("gcActualStart").value,
+     actualEnd:$("gcActualEnd").value,
+     breakMinutes:Number($("gcBreak").value)
+    });
+
+    if(Number.isInteger(minutes/30)){
+     hours.value=minutes/60;
+    }
+   }catch{}
+  }
+
+  if(!leave&&$("gcStatus").value==="completed"){
+   $("gcAdvanced").open=true;
+  }
+ }
+
+ /*
+  * 產生有界重複日期。
+  * 不修改舊系列的規則，也不改舊 duty 日期。
+  */
+ function occurrenceDates(from,until,repeat){
+  assert(dateOK(from),"開始日期無效。");
+
+  if(repeat==="none")return [from];
+
+  assert(
+   dateOK(until)&&until>=from,
+   "重複截止日期不可早於開始日期。"
+  );
+
+  const span=(dwDT(until+"T00:00")-dwDT(from+"T00:00"))/86400000;
+
+  assert(
+   Number.isInteger(span)&&span<=365,
+   "重複範圍最多 366 日，請分段安排。"
+  );
+
+  const anchor=new Date(from+"T12:00:00Z");
+  const weekday=anchor.getUTCDay();
+  const dayOfMonth=anchor.getUTCDate();
+  const monthOfYear=anchor.getUTCMonth();
+  const ordinal=Math.floor((dayOfMonth-1)/7);
+
+  const every=Number($("gcEvery").value);
+  const checked=[
+   ...$("modalBody").querySelectorAll("[data-gc-weekday]:checked")
+  ].map(i=>Number(i.dataset.gcWeekday));
+
+  if(repeat==="custom"){
+   assert(
+    Number.isInteger(every)&&every>=1&&every<=12,
+    "自訂週期須為 1 至 12 週。"
+   );
+   assert(checked.length,"請選至少一個重複星期。");
+  }
+
+  const firstSunday=dwDayAdd(from,-weekday);
+  const result=[];
+
+  for(let n=0;n<=span;n++){
+   const date=dwDayAdd(from,n);
+   const d=new Date(date+"T12:00:00Z");
+   const wd=d.getUTCDay();
+   const dom=d.getUTCDate();
+   let match=false;
+
+   switch(repeat){
+    case "daily":match=true;break;
+    case "weekly":match=wd===weekday;break;
+    case "weekdays":match=wd>=1&&wd<=5;break;
+    case "weekend":match=wd===0||wd===6;break;
+    case "monthlyDate":match=dom===dayOfMonth;break;
+    case "monthlyWeekday":
+     match=wd===weekday&&Math.floor((dom-1)/7)===ordinal;
+     break;
+    case "yearly":
+     match=dom===dayOfMonth&&d.getUTCMonth()===monthOfYear;
+     break;
+    case "custom":{
+     const week=Math.floor(
+      (dwDT(date+"T00:00")-dwDT(firstSunday+"T00:00"))/604800000
+     );
+     match=week%every===0&&checked.includes(wd);
+     break;
+    }
+    default:throw new Error("重複規則無效。");
+   }
+
+   if(match)result.push(date);
+  }
+
+  assert(result.length,"範圍內沒有符合規則的日期。");
+  return result;
+ }
+
+ function buildPlan(){
+  assert(modalState?.mode==="gcEvent","事件表單已離開。");
+
+  const ctx=modalState.gc;
+  const w=dwRead();
+  const leave=isLeave();
+  const from=$("gcFrom").value;
+  const to=$("gcTo").value;
+  const repeat=$("gcRepeat").value;
+  const note=T($("gcNote").value);
+  const reason=T($("gcCancelReason").value);
+
+  assert(dateOK(from)&&dateOK(to)&&to>=from,"日期範圍無效。");
+
+  const days=occurrenceDates(from,$("gcUntil").value,repeat);
+  const test=C(w);
+  const rule={
+   frequency:repeat,
+   from,
+   until:repeat==="none"?from:$("gcUntil").value,
+   weekStartsOn:0,
+   everyWeeks:repeat==="custom"?Number($("gcEvery").value):1,
+   weekdays:repeat==="custom"?[
+    ...$("modalBody").querySelectorAll("[data-gc-weekday]:checked")
+   ].map(i=>Number(i.dataset.gcWeekday)):[]
+  };
+
+  if(leave){
+   assert(note.length<=1000,"休假備註最多 1000 字。");
+
+   if(ctx.oldLeave){
+    assert(repeat==="none","修改已有休假只處理目前一日。");
+    assert(from===to,"修改已有休假時，開始及結束日期須相同。");
+
+    const removing=$("gcRemoveLeave").checked;
+    assert(!removing||reason,"撤銷休假須填原因。");
+
+    const updated=C(ctx.oldLeave);
+
+    if(removing){
+     updated.state="cancelled";
+     updated.cancelledAt=now();
+     updated.cancelledBy=actor;
+     updated.cancelReason=reason;
+    }else{
+     updated.date=from;
+     updated.note=note;
+    }
+
+    updated.updatedAt=now();
+    updated.updatedBy=actor;
+
+    const n=(test.daysOff||[]).findIndex(x=>x.id===updated.id);
+    assert(n>=0,"休假不存在。");
+    test.daysOff[n]=updated;
+
+    checkDoctorWork(test);
+
+    return {
+     type:"leave",
+     records:[updated],
+     old:true,
+     removing,
+     reason,
+     dates:[updated.date],
+     test
+    };
+   }
+
+   assert(
+    repeat==="none"||from===to,
+    "重複休假請先選單日，再用重複規則選日期；連續多日休假請選「不重複」。"
+   );
+
+   const range=(dwDT(to+"T00:00")-dwDT(from+"T00:00"))/86400000;
+   assert(range<=365,"連續休假最多 366 日。");
+
+   const dates=repeat==="none"
+    ?Array.from({length:range+1},(_,n)=>dwDayAdd(from,n))
+    :days;
+
+   assert(dates.length<=366,"每批休假最多 366 日。");
+
+   const batchId=uid();
+   const at=now();
+
+   const records=dates.map(date=>{
+    assert(!leaveOn(w,date),date+" 已有休假；此批未保存。");
+
+    assert(
+     !w.shifts.some(s=>touches(s,date)),
+     date+" 有有效 duty；請先調整或取消 duty，此批未保存。"
+    );
+
+    return {
+     id:uid(),
+     date,
+     note,
+     state:"active",
+     createdAt:at,
+     createdBy:actor,
+     updatedAt:at,
+     updatedBy:actor,
+     cancelledAt:"",
+     cancelledBy:"",
+     cancelReason:"",
+     batchId,
+     calendarRule:C(rule)
+    };
+   });
+
+   test.daysOff??=[];
+   test.daysOff.push(...C(records));
+   checkDoctorWork(test);
+
+   return {
+    type:"leave",records,old:false,removing:false,
+    reason:"",dates,test
+   };
+  }
+
+  const clinicId=$("gcEventClinic").value;
+  const c=dwClinic(w,clinicId);
+  const start=from+"T"+$("gcStartTime").value;
+  const end=to+"T"+$("gcEndTime").value;
+  const duration=dwDT(end)-dwDT(start);
+
+  assert(
+   Number.isFinite(duration)&&duration>0&&duration<=86400000,
+   "Duty 結束須遲於開始，每更最多 24 小時。"
+  );
+
+  const hoursText=T($("gcHours").value);
+  const hours=Number(hoursText);
+  assert(
+   hoursText!==""&&Number.isFinite(hours)&&
+   hours>=0&&hours<=24&&Number.isInteger(hours*2),
+   "計薪時數須為 0 至 24 小時，並以 0.5 小時為單位。"
+  );
+
+  assert(T($("gcBreak").value)!=="","休息分鐘不可空白；沒有休息請填 0。");
+
+  const actualStart=$("gcActualStart").value;
+  const actualEnd=$("gcActualEnd").value;
+  const status=$("gcStatus").value;
+  const surgeryBase=T($("gcSurgery").value);
+  const consultBase=T($("gcConsult").value);
+
+  if(repeat!=="none"){
+   assert(!ctx.oldShift,"已有 duty 只修改目前一更。");
+   assert(
+    ["tentative","confirmed"].includes(status),
+    "重複新增 duty 只可使用暫定或已確認狀態。"
+   );
+   assert(
+    !actualStart&&!actualEnd&&!surgeryBase&&!consultBase,
+    "重複 duty 不可預填實際時間或複製分成收入。"
+   );
+  }
+
+  assert(days.length<=DW_REPEAT_LIMIT,"每批 duty 最多 "+DW_REPEAT_LIMIT+" 更。");
+
+  if(status==="cancelled"&&ctx.oldShift?.status!=="cancelled"){
+   assert(ctx.oldShift,"新增 duty 請勿直接選已取消。");
+   assert(reason,"取消 duty 請填取消原因。");
+  }
+
+  if(ctx.oldShift){
+   dwUnlocked(w,ctx.oldShift.clinicId,ctx.oldShift.start.slice(0,7));
+  }
+
+  const seriesId=repeat==="none"?"":uid();
+  const at=now();
+
+  const shifts=days.map(date=>{
+   const occurrenceStart=date+"T"+$("gcStartTime").value;
+   const occurrenceEnd=new Date(
+    dwDT(occurrenceStart)+duration
+   ).toISOString().slice(0,16);
+
+   dwUnlocked(w,clinicId,date.slice(0,7));
+
+   const s={
+    ...(ctx.oldShift?C(ctx.oldShift):{}),
+    id:ctx.oldShift?.id||uid(),
+    clinicId,
+    start:occurrenceStart,
+    end:occurrenceEnd,
+    actualStart,
+    actualEnd,
+    breakMinutes:Number($("gcBreak").value),
+    paidUnits:hours*2,
+    status,
+    surgeryBase,
+    consultBase,
+    overrideReason:T($("gcOverride").value),
+    note,
+    terms:ctx.oldShift?.clinicId===clinicId
+     ?C(ctx.oldShift.terms)
+     :dwTerms(c),
+    createdAt:ctx.oldShift?.createdAt||at,
+    updatedAt:at
+   };
+
+   if(seriesId){
+    s.seriesId=seriesId;
+    s.calendarRule=C(rule);
+   }
+
+   return s;
+  });
+
+  const ids=new Set(shifts.map(s=>s.id));
+  test.shifts=[
+   ...test.shifts.filter(s=>!ids.has(s.id)),
+   ...C(shifts)
+  ];
+
+  checkDoctorWork(test);
+
+  const overlaps=dwFindOverlaps(w,shifts);
+  const overlapReason=T($("gcOverlapReason").value);
+
+  return {
+   type:"duty",shifts,dates:days,test,overlaps,
+   overlapReason,repeated:repeat!=="none",reason
+  };
+ }
+
+ function previewEvent(){
+  if(modalState?.mode!=="gcEvent")return;
+
+  syncEditor();
+
+  const box=$("gcPreview");
+  box.classList.remove("error");
+  $("gcOverlapWrap").hidden=true;
+  $("gcBatchWrap").hidden=true;
+
+  try{
+   const plan=buildPlan();
+   const count=plan.dates.length;
+
+   $("gcBatchWrap").hidden=count<=1||!!plan.old;
+
+   if(plan.type==="leave"){
+    box.innerHTML=`
+     <strong>
+      ${plan.removing?"將撤銷":plan.old?"將更新":"將新增"}
+      ${count} 日全天休假
+     </strong>
+     <div>休假適用所有工作地點，不計薪，不會自動取消 duty。</div>
+     <details style="margin-top:6px">
+      <summary>查看日期</summary>
+      <div class="gc-text">${E(plan.dates.join("、"))}</div>
+     </details>`;
+    return;
+   }
+
+   const hours=plan.shifts.reduce((n,s)=>n+s.paidUnits/2,0);
+
+   box.innerHTML=`
+    <strong>${count} 更 · ${hours} 小時計薪</strong>
+    <div>${E(dwClinic(dwRead(),plan.shifts[0].clinicId).name)}</div>
+    ${count>1?`
+     <details style="margin-top:6px">
+      <summary>查看全部 duty 日期</summary>
+      <div class="gc-text">${E(plan.shifts.map(s=>
+       s.start.replace("T"," ")+" → "+s.end.replace("T"," ")
+      ).join("\n"))}</div>
+     </details>
+    `:""}
+    <div>保存後每一更獨立；不會自動標記已完成或已收款。</div>`;
+
+   if(plan.overlaps.length){
+    box.classList.add("error");
+
+    box.innerHTML+=`
+     <div class="gc-text" style="margin-top:8px">
+      ${E(dwOverlapText(dwRead(),plan.overlaps))}
+     </div>
+     <strong>
+      ${plan.repeated
+       ?"重複安排有重疊，整批不能保存。"
+       :"此更有重疊；如已核實仍需保存，必須填例外原因。"}
+     </strong>`;
+
+    $("gcOverlapWrap").hidden=plan.repeated;
+   }
+  }catch(error){
+   box.classList.add("error");
+   box.textContent=error.message||"請先填妥事件資料。";
+  }
+ }
+
+ async function saveEvent(){
+  writable();
+  assert(modalState?.mode==="gcEvent","事件表單已離開。");
+
+  syncEditor();
+
+  const ctx=modalState.gc;
+  assert(!ctx.locked,"已確認月結，不能修改。");
+
+  assert(
+   serial(dwRead())===ctx.expectedWork,
+   "排班資料已改變；請保留輸入並重新核對，不會覆蓋新版。"
+  );
+
+  const plan=buildPlan();
+  const count=plan.dates.length;
+
+  if(count>1&&!plan.old){
+   assert(
+    $("gcBatchConfirm").checked,
+    "請先核對預覽日期及數量，並勾選批量保存確認。"
+   );
+  }
+
+  if(plan.type==="duty"&&plan.overlaps.length){
+   assert(!plan.repeated,"重複 duty 有重疊，整批未保存。");
+   assert(plan.overlapReason,"單更有重疊，請填例外原因。");
+  }
+
+  await run(()=>commit(d=>{
+   const w=dwWrite(d);
+
+   assert(
+    serial(w)===ctx.expectedWork,
+    "排班資料已改變，整批未保存。"
+   );
+
+   if(plan.type==="leave"){
+    w.daysOff??=[];
+
+    if(plan.old){
+     const n=w.daysOff.findIndex(x=>x.id===ctx.oldLeave.id);
+     assert(
+      n>=0&&equal(w.daysOff[n],ctx.oldLeave),
+      "原有休假已改變。"
+     );
+
+     w.daysOff[n]=C(plan.records[0]);
+    }else{
+     w.daysOff.push(...C(plan.records));
+    }
+
+    dwLog(
+     w,
+     plan.removing?"撤銷單日休假":plan.old?"修改單日休假":"新增日曆休假",
+     {
+      leaveIds:plan.records.map(x=>x.id),
+      dates:C(plan.dates),
+      reason:plan.reason,
+      previous:ctx.oldLeave?C(ctx.oldLeave):null,
+      independentDates:true
+     }
+    );
+   }else{
+    if(ctx.oldShift){
+     const old=w.shifts.find(s=>s.id===ctx.oldShift.id);
+     assert(old&&equal(old,ctx.oldShift),"原有 duty 已改變。");
+     dwUnlocked(w,old.clinicId,old.start.slice(0,7));
+    }
+
+    for(const s of plan.shifts){
+     dwUnlocked(w,s.clinicId,s.start.slice(0,7));
+     s.overlapReason=plan.overlapReason;
+    }
+
+    const overlaps=dwFindOverlaps(w,plan.shifts);
+
+    assert(
+     !overlaps.length||(!plan.repeated&&plan.overlapReason),
+     "重疊核對未通過。"
+    );
+
+    const ids=new Set(plan.shifts.map(s=>s.id));
+    w.shifts=[
+     ...w.shifts.filter(s=>!ids.has(s.id)),
+     ...C(plan.shifts)
+    ];
+
+    dwLog(w,ctx.oldShift?"修改日曆 duty":"新增日曆 duty",{
+     shiftIds:plan.shifts.map(s=>s.id),
+     previous:ctx.oldShift?C(ctx.oldShift):null,
+     reason:plan.reason,
+     overlapReason:plan.overlapReason,
+     independentOccurrences:true
+    });
+   }
+
+   checkDoctorWork(w);
+  }),{redraw:false});
+
+  clearTimeout(previewTimer);
+
+  dwState.month=plan.dates[0].slice(0,7);
+
+  if(plan.type==="duty"){
+   lastClinic=plan.shifts[0].clinicId;
+
+   /*
+    * 避免修改至另一診所後，被原篩選隱藏而誤以為未保存。
+    */
+   if(dwState.clinic&&dwState.clinic!==lastClinic){
+    dwState.clinic=lastClinic;
+   }
+  }
+
+  dwScreen("calendar");
+
+  message(
+   plan.type==="leave"
+    ?`已保存 ${count} 日休假變更；原有 duty 未自動取消或恢復。`
+    :`已保存 ${count} 更 duty；已返回月曆。`
+  );
+ }
+
+ function copyActual(){
+  assert(modalState?.mode==="gcEvent"&&!isLeave(),"請先開啟 duty。");
+
+  $("gcActualStart").value=
+   $("gcFrom").value+"T"+$("gcStartTime").value;
+  $("gcActualEnd").value=
+   $("gcTo").value+"T"+$("gcEndTime").value;
+
+  syncEditor();
+  previewEvent();
+ }
+
+ modalSaveActions.add("gcSave");
+ localModalActions.add("gcCopyActual");
+
+ dispatch=async function(act,node=null){
+  switch(act){
+   case "dwOpen":
+    dwScreen("calendar");
+    return;
+
+   case "gcNew":
+   case "dwNew":
+    openEditor({date:node?.dataset.date||""});
+    return;
+
+   case "dwEdit":
+    openEditor({shiftId:node?.dataset.id||""});
+    return;
+
+   case "doOpen":{
+    const date=node?.dataset.date||"";
+    const off=date?leaveOn(dwRead(),date):null;
+
+    openEditor({
+     leaveId:off?.id||"",
+     date:date||defaultDate(),
+     type:"leave"
+    });
+    return;
+   }
+
+   case "gcLeaveEdit":
+    openEditor({leaveId:node?.dataset.id||""});
+    return;
+
+   case "gcSave":
+    await saveEvent();
+    return;
+
+   case "gcCopyActual":
+    copyActual();
+    return;
+
+   case "gcBack":
+    dwScreen("calendar");
+    return;
+
+   case "gcToday":
+    dwReadFilters();
+    dwState.month=today().slice(0,7);
+    dwScreen("calendar");
+    return;
+
+   default:
+    return original.dispatch(act,node);
+  }
+ };
+
+ /*
+  * 日期、篩選及表單事件。
+  * 新 mode 不觸發舊 dwShift／doSettings 的輸入監聽器。
+  */
+ $("modalBody").addEventListener("change",event=>{
+  if(busy||printing||composing)return;
+
+  const i=event.target;
+
+  if(
+   modalState?.mode==="gcCalendar"&&
+   ["gcMonth","gcClinic","gcHideCancelled"].includes(i.id)
+  ){
+   try{
+    dwReadFilters();
+    dwScreen("calendar");
+   }catch(error){
+    fail(error);
+   }
+   return;
+  }
+
+  if(modalState?.mode!=="gcEvent")return;
+
+  if(i.id==="gcEventClinic"&&!modalState.gc.oldShift){
+   $("gcBreak").value=dwClinic(dwRead(),i.value).breakMinutes;
+  }
+
+  if(i.id==="gcFrom"&&dateOK(i.value)){
+   /*
+    * 改開始日期時保留原來跨日距離；
+    * 不會默默把跨夜 duty 變回即日。
+    */
+   const previous=i.dataset.previous||i.value;
+   const to=$("gcTo").value;
+
+   if(dateOK(previous)&&dateOK(to)){
+    const offset=Math.max(
+     0,
+     (dwDT(to+"T00:00")-dwDT(previous+"T00:00"))/86400000
+    );
+
+    $("gcTo").value=dwDayAdd(i.value,offset);
+   }
+
+   i.dataset.previous=i.value;
+  }
+
+  syncEditor();
+  clearTimeout(previewTimer);
+  previewTimer=setTimeout(previewEvent,180);
+ });
+
+ $("modalBody").addEventListener("focusin",event=>{
+  if(
+   modalState?.mode==="gcEvent"&&
+   event.target.id==="gcFrom"
+  ){
+   event.target.dataset.previous=event.target.value;
+  }
+ });
+
+ function queuePreview(event){
+  if(
+   modalState?.mode!=="gcEvent"||
+   busy||printing||composing||event.isComposing
+  )return;
+
+  /*
+   * 手動輸入計薪時數時，明確保留人手值。
+   */
+  if(event.target.id==="gcHours"){
+   $("gcManualHours").checked=true;
+  }
+
+  syncEditor();
+  clearTimeout(previewTimer);
+  previewTimer=setTimeout(previewEvent,250);
+ }
+
+ $("modalBody").addEventListener("input",queuePreview);
+ $("modalBody").addEventListener("compositionend",queuePreview);
+
+ /*
+  * 點日期格空白位置亦可新增。
+  * 仍經過原有 action() 的操作及未保存保護。
+  */
+ $("modalBody").addEventListener("click",event=>{
+  if(
+   modalState?.mode!=="gcCalendar"||
+   event.target.closest("button,input,select,label,summary")
+  )return;
+
+  const cell=event.target.closest("[data-gc-date]");
+  if(!cell)return;
+
+  const button=cell.querySelector('[data-act="gcNew"]');
+  if(button)action(button).catch(fail);
+ });
+
+ /*
+  * 排班改為頂部直接入口，不再藏於管理選單。
+  */
+ const nav=document.querySelector(
+  'header.appbar nav[aria-label="全診所功能"]'
+ );
+ const entry=nav?.querySelector('[data-act="dwOpen"]');
+
+ if(nav&&entry){
+  entry.textContent="排班／休假";
+
+  const firstMenu=[...nav.children].find(
+   x=>x.matches("details.menu")
+  );
+
+  nav.insertBefore(entry,firstMenu||null);
+ }
+
+ window.__rayCalendarEventUIInstalled=true;
+})();
+</script>
 </body>
 </html>
