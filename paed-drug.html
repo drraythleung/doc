@@ -1274,5 +1274,1131 @@ render();
        persisted to localStorage alongside patient demographics.
    ============================================================ */
 </script>
+  <!-- Paediatric calculator: safety / UI patch v2 -->
+<style>
+body.dark{
+  --panel:#1c2035;
+  --panel-2:#242940;
+  --border:#333a55;
+  --border-strong:#46516f;
+  --text:#e8ecf4;
+  --muted:#a0aec0;
+  --primary:#e8ecf4;
+  --primary-2:#93c5fd;
+  --bg:#232840;
+  --danger:#fca5a5;
+}
+
+.v2-notice{
+  padding:12px 14px;
+  border:1px solid var(--border);
+  border-left:4px solid #f59e0b;
+  border-radius:12px;
+  background:var(--panel-2);
+  color:var(--text);
+  font-size:13px;
+  line-height:1.6;
+  margin-bottom:14px;
+}
+.v2-notice.error{border-left-color:#ef4444}
+.v2-notice strong{font-weight:900}
+
+.pcm-v2{
+  border:1px solid var(--border);
+  border-radius:18px;
+  padding:20px;
+  margin-bottom:18px;
+  background:var(--panel-2);
+}
+.pcm-v2-head{
+  display:flex;
+  align-items:flex-start;
+  justify-content:space-between;
+  gap:12px;
+  flex-wrap:wrap;
+  margin-bottom:16px;
+}
+.pcm-v2-title{
+  font-size:19px;
+  font-weight:900;
+  color:var(--text);
+}
+.pcm-v2-sub{
+  margin-top:5px;
+  font-size:12px;
+  color:var(--muted);
+  line-height:1.6;
+}
+.pcm-v2-controls{
+  display:flex;
+  gap:10px;
+  flex-wrap:wrap;
+  align-items:center;
+  margin-bottom:16px;
+}
+.pcm-v2-controls label{
+  display:flex;
+  gap:7px;
+  align-items:center;
+  font-size:13px;
+  font-weight:700;
+  color:var(--text);
+}
+.pcm-v2-grid{
+  display:grid;
+  grid-template-columns:1.35fr 1fr 1fr;
+  gap:12px;
+}
+.pcm-v2-card{
+  padding:16px;
+  border:1px solid var(--border);
+  border-radius:14px;
+  background:var(--panel);
+  min-width:0;
+}
+.pcm-v2-card.main{
+  border-color:#60a5fa;
+  box-shadow:inset 0 3px 0 #2563eb;
+}
+.pcm-v2-kicker{
+  font-size:12px;
+  font-weight:800;
+  color:var(--muted);
+  margin-bottom:8px;
+}
+.pcm-v2-amount{
+  font-size:30px;
+  font-weight:900;
+  line-height:1.15;
+  color:var(--primary-2);
+  overflow-wrap:anywhere;
+}
+.pcm-v2-number{
+  font-size:21px;
+  font-weight:900;
+  color:var(--text);
+}
+.pcm-v2-detail{
+  color:var(--muted);
+  font-size:13px;
+  line-height:1.6;
+  margin-top:8px;
+}
+.pcm-v2-foot{
+  margin-top:14px;
+  color:var(--muted);
+  font-size:12px;
+  line-height:1.7;
+}
+.pcm-v2-copy{
+  background:#1d4ed8;
+  color:white;
+}
+.pcm-v2-copy:disabled{
+  opacity:.45;
+  cursor:not-allowed;
+}
+.v2-chip-error{
+  color:var(--danger)!important;
+  border-color:#ef4444!important;
+}
+.dtable .warn-line{
+  max-width:340px;
+}
+.dtable th{
+  position:sticky;
+  top:0;
+  background:var(--panel);
+  z-index:1;
+}
+
+@media(max-width:760px){
+  .pcm-v2{padding:15px}
+  .pcm-v2-grid{grid-template-columns:1fr}
+  .pcm-v2-amount{font-size:28px}
+  .pcm-v2-controls{
+    align-items:stretch;
+    flex-direction:column;
+  }
+  .pcm-v2-controls label{
+    justify-content:space-between;
+  }
+  .pcm-v2-controls .form-select{
+    max-width:100%;
+  }
+}
+@media print{
+  .dark-toggle,.btn-clear,.tabs,.pcm-v2-copy{display:none!important}
+  body,body.dark{
+    background:white!important;
+    color:black!important;
+  }
+  .panel,.pcm-v2,.pcm-v2-card{
+    box-shadow:none!important;
+    break-inside:avoid;
+  }
+}
+</style>
+
+<script>
+(function(){
+  'use strict';
+
+  const old = {
+    onInput,
+    renderDrugs,
+    renderPregWheel,
+    renderGrowth,
+    renderInfo,
+    autoRecommend,
+    clearAll,
+    estimatePctFromTable
+  };
+
+  const esc = value => String(value ?? '').replace(
+    /[&<>"']/g,
+    c => ({
+      '&':'&amp;',
+      '<':'&lt;',
+      '>':'&gt;',
+      '"':'&quot;',
+      "'":'&#39;'
+    }[c])
+  );
+
+  const num = value => Number(
+    Number(value).toFixed(3)
+  ).toString();
+
+  const fail = reason => ({
+    dose:'需核對',
+    vol:'—',
+    freq:'—',
+    capped:true,
+    extra:`<div class="warn-line">${esc(reason)}</div>`
+  });
+
+  // ---------- Strict input / date validation ----------
+
+  getWt = function(){
+    const value = Number(document.getElementById('wt').value);
+    return Number.isFinite(value) && value >= .5 && value <= 150
+      ? value : 0;
+  };
+
+  getHeaderDate = function(){
+    const values = ['dob-y','dob-m','dob-d'].map(
+      id => document.getElementById(id).value.trim()
+    );
+
+    if(!values.every(v => /^\d+$/.test(v))) return null;
+
+    const [year,month,day] = values.map(Number);
+
+    if(year < 1900 || year > 2200 ||
+       month < 1 || month > 12 ||
+       day < 1 || day > 31) return null;
+
+    const date = new Date(year,month-1,day);
+
+    if(date.getFullYear() !== year ||
+       date.getMonth() !== month-1 ||
+       date.getDate() !== day) return null;
+
+    return date;
+  };
+
+  function calendarDay(date){
+    return Date.UTC(
+      date.getFullYear(),
+      date.getMonth(),
+      date.getDate()
+    ) / 86400000;
+  }
+
+  daysBetween = function(a,b){
+    return calendarDay(b) - calendarDay(a);
+  };
+
+  getAgeMo = function(){
+    // An LMP / EDD / scan date must not silently become a DOB.
+    if(pregnancyDateKind !== 'DOB') return null;
+
+    const dob = getHeaderDate();
+    const today = new Date();
+
+    if(!dob || calendarDay(dob) > calendarDay(today)) return null;
+
+    let months =
+      (today.getFullYear()-dob.getFullYear())*12 +
+      today.getMonth()-dob.getMonth();
+
+    if(today.getDate() < dob.getDate()) months--;
+
+    return Math.max(0,months);
+  };
+
+  function patientProblem(){
+    if(!getWt()){
+      return '請輸入有效體重：0.5–150 kg。';
+    }
+
+    if(pregnancyDateKind !== 'DOB'){
+      return 'Header date 目前不是 DOB。請先在 Pregnancy Wheel 確認日期用途，並輸入病人 DOB。';
+    }
+
+    const dob = getHeaderDate();
+
+    if(!dob){
+      return '請輸入有效 DOB；不存在或未完整輸入的日期不會用作計算。';
+    }
+
+    if(daysBetween(dob,new Date()) < 0){
+      return 'DOB 不可以是未來日期。';
+    }
+
+    return '';
+  }
+
+  failsMinRequirement = function(drug,ageMo,wt){
+    if(ageMo === null) return true;
+
+    if(drug.minAgeMo !== undefined && ageMo < drug.minAgeMo){
+      return true;
+    }
+
+    if(drug.minWeight !== undefined && wt < drug.minWeight){
+      return true;
+    }
+
+    const match = (drug.note || '').match(/≥(\d+)(w|m|y)/);
+
+    if(!match) return false;
+
+    const value = Number(match[1]);
+    const unit = match[2];
+
+    if(unit === 'w'){
+      const dob = getHeaderDate();
+      return !dob || daysBetween(dob,new Date()) < value*7;
+    }
+
+    return ageMo < value*(unit === 'y' ? 12 : 1);
+  };
+
+  estimatePctFromTable = function(wt,ageMo,gender){
+    if(ageMo === null || ageMo < 0 || ageMo > 216) return null;
+    return old.estimatePctFromTable(wt,ageMo,gender);
+  };
+
+  // ---------- Never invent an out-of-range dose ----------
+
+  function nearestStep(target,minimum,maximum,step){
+    if(![target,minimum,maximum,step].every(Number.isFinite) ||
+       step <= 0 || maximum < minimum) return null;
+
+    const low = Math.max(1,Math.ceil((minimum-1e-9)/step));
+    const high = Math.floor((maximum+1e-9)/step);
+
+    if(high < low) return null;
+
+    const n = Math.max(low,Math.min(high,Math.round(target/step)));
+
+    return Number((n*step).toFixed(6));
+  }
+
+  dispenseSyrRange = function(targetMg,concPerMl,minMg,maxMg){
+    if(!Number.isFinite(concPerMl) || concPerMl <= 0){
+      return {mg:null,vol:null,ok:false};
+    }
+
+    const vol = nearestStep(
+      targetMg/concPerMl,
+      minMg/concPerMl,
+      maxMg/concPerMl,
+      .5
+    );
+
+    return vol === null
+      ? {mg:null,vol:null,ok:false}
+      : {
+          mg:Number((vol*concPerMl).toFixed(6)),
+          vol,
+          ok:true
+        };
+  };
+
+  // ---------- Paracetamol ----------
+
+  let pcmTarget = 15;
+  let pcmStep = .5;
+  let pcmSplitFor = -1;
+
+  function pcmState(){
+    const problem = patientProblem();
+    if(problem) return {error:problem};
+
+    if(getAgeMo() < 3){
+      return {
+        error:'未滿 3 個月：本一般門診 profile 不自動建議劑量，請作個別臨床評估。'
+      };
+    }
+
+    const wt = getWt();
+    const form = PCM_FORMS[pcmFormIdx];
+
+    if(!form) return {error:'請重新選擇 formulation。'};
+
+    const rectal = form.t === 'supp';
+    const dailyMax = Math.min(60*wt,4000);
+
+    const minMg = (rectal ? 15 : 10)*wt;
+    const maxMg = Math.min(
+      (rectal ? 20 : 15)*wt,
+      1000
+    );
+
+    const targetMg = Math.min(
+      (rectal ? 15 : pcmTarget)*wt,
+      maxMg
+    );
+
+    let amount = null;
+
+    if(form.t === 'syr'){
+      amount = nearestStep(
+        targetMg/form.c,
+        minMg/form.c,
+        Math.min(maxMg,dailyMax)/form.c,
+        pcmStep
+      );
+    }else{
+      const step = form.t === 'tab' && pcmSplitFor === pcmFormIdx
+        ? .5 : 1;
+
+      amount = nearestStep(
+        targetMg/form.c,
+        minMg/form.c,
+        Math.min(maxMg,dailyMax)/form.c,
+        step
+      );
+    }
+
+    if(amount === null){
+      return {
+        error:'所選 formulation／刻度無法配出符合此 profile 的劑量。請轉用較低濃度、合適強度或其他可量度刻度；不會強行 round 成超出範圍的劑量。',
+        form
+      };
+    }
+
+    const dose = Number((amount*form.c).toFixed(6));
+
+    const maxDoses = Math.min(
+      4,
+      Math.floor((dailyMax+1e-8)/dose)
+    );
+
+    if(maxDoses < 1){
+      return {error:'此 formulation 無法符合每日總量限制。',form};
+    }
+
+    const amountText = form.t === 'syr'
+      ? `${num(amount)} mL`
+      : unitLabel(amount,form.t);
+
+    return {
+      wt,
+      form,
+      dose,
+      amountText,
+      minMg,
+      maxMg,
+      dailyMax,
+      maxDoses,
+      rectal,
+      interval:rectal ? '至少相隔 6 小時' : '至少相隔 4 小時',
+      schedule:rectal ? 'Q6H PRN' : 'Q4–6H PRN'
+    };
+  }
+
+  calcPCM = function(){
+    return pcmState();
+  };
+
+  renderPCM = function(){
+    const result = pcmState();
+    const form = PCM_FORMS[pcmFormIdx] || PCM_FORMS[0];
+
+    const options = PCM_FORMS.map((f,i) =>
+      `<option value="${i}"${i === pcmFormIdx ? ' selected' : ''}>${esc(f.l)}</option>`
+    ).join('');
+
+    const oralControls = form.t !== 'supp'
+      ? `<label>目標
+          <select class="form-select"
+            onchange="paedV2.setTarget(this.value)">
+            ${[10,12.5,15].map(v =>
+              `<option value="${v}"${pcmTarget === v ? ' selected' : ''}>${v} mg/kg/dose</option>`
+            ).join('')}
+          </select>
+        </label>`
+      : '';
+
+    const precisionControl = form.t === 'syr'
+      ? `<label>可量度刻度
+          <select class="form-select"
+            onchange="paedV2.setStep(this.value)">
+            <option value="0.5"${pcmStep === .5 ? ' selected' : ''}>0.5 mL</option>
+            <option value="0.1"${pcmStep === .1 ? ' selected' : ''}>0.1 mL — 需合適口服針筒</option>
+          </select>
+        </label>`
+      : form.t === 'tab'
+      ? `<label>
+          <input type="checkbox"
+            ${pcmSplitFor === pcmFormIdx ? 'checked' : ''}
+            onchange="paedV2.confirmSplit(this.checked)">
+          已確認此產品可準確分半
+        </label>`
+      : '';
+
+    let body = '';
+
+    if(result.error){
+      body = `<div class="v2-notice error" role="status">
+        ${esc(result.error)}
+      </div>`;
+    }else{
+      body = `
+        <div class="pcm-v2-grid">
+          <div class="pcm-v2-card main">
+            <div class="pcm-v2-kicker">每次給藥分量</div>
+            <div class="pcm-v2-amount">${esc(result.amountText)}</div>
+            <div class="pcm-v2-detail">
+              <strong>${num(result.dose)} mg</strong>
+              · ${num(result.dose/result.wt)} mg/kg/dose<br>
+              ${esc(result.form.l)}
+            </div>
+          </div>
+
+          <div class="pcm-v2-card">
+            <div class="pcm-v2-kicker">間隔及最多次數</div>
+            <div class="pcm-v2-number">${esc(result.schedule)}</div>
+            <div class="pcm-v2-detail">
+              ${esc(result.interval)}<br>
+              任何連續 24 小時最多
+              <strong>${result.maxDoses} 次</strong>
+            </div>
+          </div>
+
+          <div class="pcm-v2-card">
+            <div class="pcm-v2-kicker">24 小時總量上限</div>
+            <div class="pcm-v2-number">${num(result.dailyMax)} mg</div>
+            <div class="pcm-v2-detail">
+              本 profile：60 mg/kg/day，最高 4 g/day<br>
+              以目前分量給 ${result.maxDoses} 次：
+              ${num(result.dose*result.maxDoses)} mg
+            </div>
+          </div>
+        </div>`;
+    }
+
+    return `
+      <section class="pcm-v2" aria-label="Paracetamol calculator">
+        <div class="pcm-v2-head">
+          <div>
+            <div class="pcm-v2-title">Paracetamol · Panadol</div>
+            <div class="pcm-v2-sub">
+              一般門診 profile · 體重計算 · 最終配出劑量再檢查上限
+            </div>
+          </div>
+          <button class="pcm-v2-copy"
+            onclick="paedV2.copyPCM()"
+            ${result.error ? 'disabled' : ''}>
+            複製用藥指示
+          </button>
+        </div>
+
+        <div class="pcm-v2-controls">
+          <label>Formulation
+            <select class="form-select"
+              onchange="paedV2.setPCMForm(this.value)">
+              ${options}
+            </select>
+          </label>
+          ${oralControls}
+          ${precisionControl}
+        </div>
+
+        ${body}
+
+        <div class="pcm-v2-foot">
+          口服及肛塞、傷風感冒複方藥內的 paracetamol 必須合併計算。
+          本工具沒有記錄已服用劑量，不能推算目前尚餘可用總量。
+          肝病、營養不良或其他特殊情況需另訂上限。
+          肛塞吸收較不穩定，不應直接當作口服完全等效。
+        </div>
+        <div id="pcmCopyStatus" role="status"
+          class="pcm-v2-sub"></div>
+      </section>`;
+  };
+
+  window.paedV2 = {
+    setPCMForm(value){
+      const index = Number(value);
+      if(!Number.isInteger(index) || !PCM_FORMS[index]) return;
+
+      pcmFormIdx = index;
+      userTouchedPCM = true;
+      pcmSplitFor = -1;
+      render();
+      saveSoon();
+    },
+
+    setTarget(value){
+      if(![10,12.5,15].includes(Number(value))) return;
+      pcmTarget = Number(value);
+      render();
+      saveSoon();
+    },
+
+    setStep(value){
+      if(![.1,.5].includes(Number(value))) return;
+      pcmStep = Number(value);
+      render();
+      saveSoon();
+    },
+
+    confirmSplit(checked){
+      pcmSplitFor = checked ? pcmFormIdx : -1;
+      render();
+    },
+
+    async copyPCM(){
+      const r = pcmState();
+      if(r.error) return;
+
+      const route = r.rectal ? '肛塞' : '口服';
+
+      const text =
+        `Paracetamol ${r.form.l}\n` +
+        `體重：${num(r.wt)} kg\n` +
+        `${route}，每次 ${r.amountText}（${num(r.dose)} mg），需要時使用。\n` +
+        `${r.interval}；任何連續 24 小時最多 ${r.maxDoses} 次，` +
+        `且所有來源合計不得超過 ${num(r.dailyMax)} mg。\n` +
+        `不得與其他含 paracetamol 的藥物重複使用。`;
+
+      let message;
+
+      try{
+        await navigator.clipboard.writeText(text);
+        message = '已複製。';
+      }catch(error){
+        message = '瀏覽器未允許複製；請手動複製畫面內容。';
+      }
+
+      const status = document.getElementById('pcmCopyStatus');
+      if(status) status.textContent = message;
+    }
+  };
+
+  // ---------- Drug profiles requiring further validation ----------
+  //
+  // These rows / formulations remain available.
+  // No numerical recommendation is generated until the missing
+  // indication / product-specific protocol is configured.
+
+  const reviewRequired = {
+    'Augmentin':
+      '須按適應症、實際 amoxicillin/clavulanate 比例及產品牌照選療程；不能將 45–90 mg/kg/day 通用於全部配方。',
+    'Cefuroxime (Zinnat)':
+      '兒童每次上限及療程因適應症而異；請先設定感染種類及對應上限。',
+    'Mefenamic Acid (Ponstan)':
+      '請核對本地產品兒童年齡限制、劑量及療程。',
+    'Doxycycline':
+      '請先選適應症、首日／維持療程及年齡相關 protocol。',
+    'Azithromycin':
+      '目前只儲存單一 10 mg/kg 劑量，未建立 Day 1 / Day 2–5 或其他完整療程。',
+    'Acyclovir':
+      '請先選 varicella / HSV 等適應症。原有 chickenpox 註解配 5×/day 不能作通用療程。',
+    'Valaciclovir':
+      '請先選適應症、年齡及療程。',
+    'Baloxavir (Xofluza)':
+      '請按本地牌照、年齡、體重及實際可用 formulation 設定療程。',
+    'Acetylcysteine (Fluimucil)':
+      '原有年齡註解與 <2 歲劑量互相矛盾，頻次亦未按年齡完整分開。',
+    'Carbocisteine (Fluifort)':
+      '須確認實際成分／鹽類及濃度；不可只按品牌名稱互換 mL 劑量。',
+    'Actifed (Triprolidine/Pseudo)':
+      '須確認實際配方、濃度及本地兒童年齡限制。',
+    'Benadryl Expectorant':
+      '品牌可能有不同配方；須明確列出有效成分及濃度後才可計算。',
+    'Guaifenesin (Robitussin)':
+      '即釋與 600 mg MR 不能共用相同 mg/kg 計算法；須分開產品及年齡 profile。',
+    'Levocetirizine (Xyzal)':
+      '兒童每日總量及一次／分次用法存在地區差異；須按本地產品核對。',
+    'Fexofenadine (Telfast)':
+      '兒童 30 mg BD 與成人 120/180 mg daily 須按年齡及適應症分開，不能由所選強度反推劑量。',
+    'Loratadine (Clarityne)':
+      '部分產品兒童劑量按體重而非單用 6 歲界線；須先設定本地產品 profile。',
+    'Smecta (Diosmectite)':
+      '請核對本地低齡兒童使用限制及產品指引。',
+    'Macrogol (Forlax)':
+      '成人 10 g 與兒童產品／年齡用法須分開；原有 sachet 數不可作通用兒童劑量。',
+    'Lactulose (Duphalac)':
+      '須清楚區分每日總量、每次分量及維持／起始劑量。',
+    'Domperidone':
+      '目前 0.25 mg/kg 算法與註明的 ≥12 歲且 ≥35 kg、10 mg TDS profile 不一致；須先選定本地適用 protocol。'
+  };
+
+  // Correct specific notes / boundary errors.
+  const tamiflu = DRUGS.find(d => d.custom === 'tamiflu');
+  if(tamiflu){
+    tamiflu.note =
+      '此 profile 僅供 ≥1y 治療：weight-band BD ×5 days。' +
+      '預防一般為相同每次劑量、每日一次，療程另訂；嬰兒／早產兒需獨立 protocol。';
+  }
+
+  const hydroxyzine = DRUGS.find(d => d.name === 'Hydroxyzine');
+  if(hydroxyzine){
+    hydroxyzine.note =
+      '≥1y; 本列目標 0.5mg/kg/dose。QT risk；≤40kg 每日最多 2mg/kg，>40kg 最多100mg/day；最低有效劑量、最短療程。';
+  }
+
+  const ondansetron = DRUGS.find(d => d.custom === 'ondansetron');
+  if(ondansetron){
+    ondansetron.freq = 'ONCE · gastroenteritis profile';
+    ondansetron.note =
+      '≥6m; 本 profile 採 single oral dose：8–15kg 2mg；>15–30kg 4mg；>30kg 8mg。其他適應症／重複給藥需另訂療程；注意 QT risk。';
+  }
+
+  function worstDailyCount(freq){
+    if(/Q4|4-6|4–6/i.test(freq)) return 6;
+    if(/QDS|QID|TDS-QID/i.test(freq)) return 4;
+    if(/TDS/i.test(freq)) return 3;
+    if(/BD/i.test(freq)) return 2;
+    if(/DAILY|NOCTE|STAT|ONCE/i.test(freq)) return 1;
+    return null;
+  }
+
+  function dispenseForm(form,target,minMg,maxMg){
+    if(!form || !Number.isFinite(form.c) || form.c <= 0){
+      return null;
+    }
+
+    const liquid = form.t === 'syr';
+
+    // Capsules / suppositories / sachets: whole units only.
+    // Tablets: half only if product metadata explicitly confirms it.
+    const step = liquid
+      ? (form.stepMl || (target/form.c < 1 ? .1 : .5))
+      : (form.t === 'tab' && form.splitAllowed === true ? .5 : 1);
+
+    const amount = nearestStep(
+      target/form.c,
+      minMg/form.c,
+      maxMg/form.c,
+      step
+    );
+
+    if(amount === null) return null;
+
+    return {
+      mg:Number((amount*form.c).toFixed(6)),
+      amount:liquid
+        ? `${num(amount)} mL`
+        : unitLabel(amount,form.t)
+    };
+  }
+
+  // Amoxicillin reference range: never return a dose outside it.
+  calcAmoxicillinRange = function(drug,wt,formIdx){
+    const form = drug.forms[formIdx] || drug.forms[0];
+    const freq = form.freqOverride || drug.freq;
+    const count = freqDosesPerDay(freq);
+
+    const minMg = 45*wt/count;
+    const maxMg = Math.min(90*wt/count,drug.maxD);
+
+    if(minMg > maxMg){
+      return fail('體重參考範圍與每次上限不相容，請選定成人／適應症療程。');
+    }
+
+    const step = form.t === 'syr'
+      ? .5
+      : (form.t === 'tab' && form.splitAllowed === true ? .5 : 1);
+
+    const low = Math.max(step,
+      Math.ceil((minMg/form.c-1e-9)/step)*step);
+    const high =
+      Math.floor((maxMg/form.c+1e-9)/step)*step;
+
+    if(high < low){
+      return fail('此 formulation 無法配出參考範圍內的劑量，請轉 formulation。');
+    }
+
+    const unit = form.t === 'syr'
+      ? 'mL'
+      : form.t === 'cap' ? 'caps' : 'tabs';
+
+    return {
+      dose:fmtRange(low*form.c,high*form.c,'mg'),
+      vol:fmtRange(low,high,unit),
+      freq,
+      capped:false,
+      extra:'<div class="range-line">參考範圍；須按感染種類選定單一療程，不是任選範圍。</div>'
+    };
+  };
+
+  calcDrug = function(drug,wt,ageMo,formIdx){
+    const problem = patientProblem();
+    if(problem) return fail(problem);
+
+    if(ageMo === null || ageMo < 1){
+      return fail('新生兒／未知年齡需獨立 protocol。');
+    }
+
+    if(failsMinRequirement(drug,ageMo,wt)){
+      return fail('未符合此列所設定的最低年齡／體重要求。');
+    }
+
+    const fi = Number.isInteger(formIdx) && drug.forms[formIdx]
+      ? formIdx : 0;
+
+    const form = drug.forms[fi];
+    let freq = form.freqOverride || drug.freq;
+
+    // Injection doses must not pass through oral-syrup rounding.
+    if(/\bIM\b|\bIV\b|\bInj\b/i.test(form.l)){
+      return fail('保留注射 formulation；需獨立注射 protocol、量度精度及最大劑量驗證，不使用口服液 rounding。');
+    }
+
+    if(reviewRequired[drug.name]){
+      return fail(reviewRequired[drug.name]);
+    }
+
+    if(drug.custom === 'tamiflu' && ageMo < 12){
+      return fail('未滿 1 歲須選嬰兒／早產兒 protocol，不能直接套用 ≤15kg →30mg。');
+    }
+
+    if(drug.custom === 'ondansetron' && wt < 8){
+      return fail('此 weight-band profile 從 8kg 開始；較低體重需獨立 protocol。');
+    }
+
+    if(drug.custom === 'bilastine' && ageMo < 144 && wt < 20){
+      return fail('此兒童 bilastine profile 要求 ≥6y 且 ≥20kg。');
+    }
+
+    if(drug.custom === 'amoxicillinRange'){
+      return calcAmoxicillinRange(drug,wt,fi);
+    }
+
+    let target;
+    let fixedDose = false;
+
+    if(drug.custom === 'desloratadine'){
+      // Exactly 6y and 12y must enter the next band.
+      target = ageMo < 72 ? 1.25 : ageMo < 144 ? 2.5 : 5;
+      fixedDose = true;
+    }else if(drug.custom){
+      const custom = calcCustom(drug.custom,wt,ageMo,fi,drug);
+
+      if(!custom) return fail('尚未設定此藥的計算 profile。');
+
+      if(custom.noVol){
+        if(custom.capped){
+          return fail('所選強度與年齡所需劑量不相符，請轉 formulation。');
+        }
+
+        return {
+          dose:custom.display || `${num(custom.mg)} mg`,
+          vol:'—',
+          freq:custom.freqOverride || freq,
+          capped:false,
+          extra:''
+        };
+      }
+
+      if(!Number.isFinite(custom.mg)){
+        return fail('此 custom profile 未產生有效劑量。');
+      }
+
+      target = custom.mg;
+      fixedDose = drug.custom !== 'chlorpheniramine';
+    }else{
+      target = drug.dose*wt;
+    }
+
+    if(drug.unit === 'ml'){
+      return fail('此列以品牌 mL/kg 設定；須先確認各有效成分及濃度。');
+    }
+
+    let hardMax = Number.isFinite(drug.maxD)
+      ? drug.maxD : target;
+
+    if(drug.custom === 'chlorpheniramine'){
+      hardMax = 4; // oral only; injection blocked above
+    }
+
+    // Enforce the hydroxyzine daily ceiling AFTER rounding too.
+    if(drug.name === 'Hydroxyzine'){
+      const count = worstDailyCount(freq);
+      const dailyMax = wt <= 40 ? 2*wt : 100;
+      hardMax = Math.min(hardMax,dailyMax/count);
+    }
+
+    target = Math.min(target,hardMax);
+
+    const minMg = fixedDose ? target : target*.85;
+    const maxMg = fixedDose
+      ? target
+      : Math.min(target*1.15,hardMax);
+
+    const dispensed = dispenseForm(form,target,minMg,maxMg);
+
+    if(!dispensed){
+      return fail('所選 formulation 無法配出符合此計算範圍的分量。請轉強度／劑型；不自動分半 capsule 或未確認可分半的 tablet。');
+    }
+
+    return {
+      dose:`${num(dispensed.mg)} ${drug.unit === 'mcg' ? 'mcg' : 'mg'}`,
+      vol:dispensed.amount,
+      freq,
+      capped:false,
+      extra:''
+    };
+  };
+
+  // ---------- Keep focus while rebuilding panel ----------
+
+  function preserveFocus(callback){
+    const active = document.activeElement;
+    const id = active && active.id;
+    let start = null;
+    let end = null;
+
+    if(active && active.type === 'text'){
+      try{
+        start = active.selectionStart;
+        end = active.selectionEnd;
+      }catch(error){}
+    }
+
+    callback();
+
+    if(!id) return;
+    const replacement = document.getElementById(id);
+    if(!replacement) return;
+
+    replacement.focus({preventScroll:true});
+
+    if(start !== null && replacement.type === 'text'){
+      try{replacement.setSelectionRange(start,end)}catch(error){}
+    }
+  }
+
+  renderDrugs = function(panel){
+    preserveFocus(() => {
+      old.renderDrugs(panel);
+
+      const notice = document.createElement('div');
+      notice.className = 'v2-notice';
+      notice.innerHTML =
+        '<strong>Clinical draft：</strong>所有藥物列及 formulation 已保留。' +
+        '「需核對」代表缺少適應症／產品 profile 或不能安全配出目前分量，' +
+        '不是建議改用附近劑量。';
+
+      panel.prepend(notice);
+    });
+  };
+
+  renderPregWheel = function(panel){
+    preserveFocus(() => {
+      old.renderPregWheel(panel);
+
+      const weeks = panel.querySelector('input[placeholder="w"]');
+      const days = panel.querySelector('input[placeholder="d"]');
+
+      if(weeks){
+        weeks.id = 'scanWeeksV2';
+        weeks.min = '0';
+        weeks.max = '45';
+      }
+      if(days){
+        days.id = 'scanDaysV2';
+        days.min = '0';
+        days.max = '6';
+      }
+
+      if(pregnancyDateKind === 'SCAN'){
+        const w = Number(scanGAWeeks);
+        const d = scanGADays === '' ? 0 : Number(scanGADays);
+
+        if(scanGAWeeks !== '' &&
+           (!Number.isInteger(w) || w < 0 || w > 45 ||
+            !Number.isInteger(d) || d < 0 || d > 6)){
+          const result = panel.querySelector('.result-card');
+          if(result){
+            result.innerHTML =
+              '<div class="warn-line">GA 請輸入整數週數 0–45，以及日數 0–6；暫不顯示結果。</div>';
+          }
+        }
+      }
+    });
+  };
+
+  renderGrowth = function(panel){
+    old.renderGrowth(panel);
+
+    const notice = document.createElement('div');
+    notice.className = 'v2-notice';
+    notice.textContent =
+      '數據來源尚未驗證：保留現有曲線及百分位估算供介面測試；' +
+      '未確認原始 reference、版本及適用人口前，不應作臨床生長評估。';
+
+    panel.prepend(notice);
+  };
+
+  renderInfo = function(){
+    old.renderInfo();
+
+    const bar = document.getElementById('infoBar');
+
+    bar.querySelectorAll('.chip.pct').forEach(chip => {
+      chip.textContent += ' · 未驗證參考數據';
+    });
+
+    const hasInput = ['wt','dob-y','dob-m','dob-d'].some(
+      id => document.getElementById(id).value !== ''
+    );
+
+    const problem = patientProblem();
+
+    if(hasInput && problem && activeTab === 'drugs'){
+      const chip = document.createElement('span');
+      chip.className = 'chip v2-chip-error';
+      chip.textContent = problem;
+      bar.append(chip);
+    }
+  };
+
+  // ---------- Safer automatic PCM selection ----------
+
+  autoRecommend = function(){
+    old.autoRecommend();
+
+    if(getWt() && !userTouchedPCM){
+      // Do not assume an older child can swallow / split tablets.
+      pcmFormIdx = getWt() >= 25 ? 1 : 0;
+    }
+  };
+
+  // ---------- Save real manual-selection state ----------
+
+  let saveTimer;
+
+  function saveSoon(){
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(saveState,150);
+  }
+
+  function saveState(){
+    const value = id => document.getElementById(id).value;
+
+    try{
+      localStorage.setItem('paedCalcFull',JSON.stringify({
+        wt:value('wt'),
+        dy:value('dob-y'),
+        dm:value('dob-m'),
+        dd:value('dob-d'),
+        g:value('gender'),
+        tf:value('temp-f'),
+        fs:formSelections,
+        pcmIdx:pcmFormIdx,
+        v2:{
+          touched:[...userTouchedKeys],
+          pcmTouched:userTouchedPCM,
+          pcmTarget,
+          pcmStep
+        }
+      }));
+    }catch(error){}
+  }
+
+  onInput = function(){
+    autoRecommend();
+    render();
+    saveSoon();
+  };
+
+  // The old listeners retain the old function object:
+  // remove and rebind them explicitly.
+  ['wt','dob-y','dob-m','dob-d','gender','temp-f'].forEach(id => {
+    const element = document.getElementById(id);
+    element.removeEventListener('input',old.onInput);
+    element.addEventListener('input',onInput);
+  });
+
+  // Formulation dropdowns have their own inline handlers.
+  // Persist AFTER those handlers have updated the state.
+  document.addEventListener('change',event => {
+    if(event.target.closest('#mainPanel')) saveSoon();
+  });
+
+  clearAll = function(){
+    clearTimeout(saveTimer);
+
+    drugSearch = '';
+    selectedCat = 'All';
+    pregnancyDateKind = 'DOB';
+    scanGAWeeks = '';
+    scanGADays = '';
+    pcmTarget = 15;
+    pcmStep = .5;
+    pcmSplitFor = -1;
+
+    document.getElementById('gender').value = 'M';
+
+    old.clearAll();
+  };
+
+  try{
+    const saved = JSON.parse(localStorage.getItem('paedCalcFull'));
+
+    if(saved && saved.v2){
+      userTouchedKeys = new Set(
+        Array.isArray(saved.v2.touched) ? saved.v2.touched : []
+      );
+
+      userTouchedPCM = saved.v2.pcmTouched === true;
+
+      if([10,12.5,15].includes(saved.v2.pcmTarget)){
+        pcmTarget = saved.v2.pcmTarget;
+      }
+
+      if([.1,.5].includes(saved.v2.pcmStep)){
+        pcmStep = saved.v2.pcmStep;
+      }
+    }
+  }catch(error){}
+
+  // Accessible names without changing your existing layout.
+  const labels = {
+    wt:'Weight in kilograms',
+    'dob-y':'Date year',
+    'dob-m':'Date month',
+    'dob-d':'Date day',
+    gender:'Sex for growth chart',
+    'temp-f':'Temperature in Fahrenheit'
+  };
+
+  Object.entries(labels).forEach(([id,label]) => {
+    document.getElementById(id).setAttribute('aria-label',label);
+  });
+
+  autoRecommend();
+  render();
+
+})();
+</script>
 </body>
 </html>
