@@ -2451,127 +2451,133 @@ function renderPCM(patient){
   const formulation=pcmFormFor(patient);
   const result=calculatePCM(patient,state.config,formulation);
 
-  let controls=`
-    <label>Formulation
-      ${selectHTML(
-        'pcmForm',
-        formulation.id,
-        PCM_FORMS.map(item=>[item.id,item.l]),
-        'data-pcm-form'
-      )}
-    </label>`;
+  const formSelect=selectHTML(
+    'pcmForm',
+    formulation.id,
+    PCM_FORMS.map(item=>[item.id,item.l]),
+    'data-pcm-form aria-label="Paracetamol formulation"'
+  );
+
+  let options='';
 
   if(formulation.t!=='supp'){
-    controls+=`
-      <label>Target
-        ${configSelect('pcmTarget','pcmTarget',[
-          [10,'10 mg/kg/dose'],
-          [12.5,'12.5 mg/kg/dose'],
-          [15,'15 mg/kg/dose']
-        ])}
-      </label>
-      <label>Daily profile
-        ${configSelect('pcmDaily','pcmDaily',[
-          [60,'60 mg/kg/day; max 4 doses'],
-          [75,'75 mg/kg/day; max 5 doses']
-        ])}
-      </label>`;
+    options+=`
+      <label class="inline-label" for="pcmTarget">Target</label>
+      ${configSelect('pcmTarget','pcmTarget',[
+        [10,'10 mg/kg/dose'],
+        [12.5,'12.5 mg/kg/dose'],
+        [15,'15 mg/kg/dose']
+      ])}
+
+      <label class="inline-label" for="pcmDaily">Daily profile</label>
+      ${configSelect('pcmDaily','pcmDaily',[
+        [60,'60 mg/kg/day; max 4 doses'],
+        [75,'75 mg/kg/day; max 5 doses']
+      ])}`;
   }
 
   if(formulation.t==='syr'){
-    controls+=`
-      <label>Measuring step
-        ${configSelect('pcmStep','pcmStep',[
-          [.5,'0.5 mL'],[.1,'0.1 mL']
-        ])}
-      </label>`;
+    options+=`
+      <label class="inline-label" for="pcmStep">Measuring step</label>
+      ${configSelect('pcmStep','pcmStep',[
+        [.5,'0.5 mL'],
+        [.1,'0.1 mL']
+      ])}`;
   }else if(formulation.t==='tab'){
-    controls+=`
-      <label>Tablet increment
-        ${configSelect('pcmTabletStep','pcmTabletStep',[
-          [1,'Whole tablet'],
-          [.5,'Half tablet: divisible products']
-        ])}
-      </label>`;
+    options+=`
+      <label class="inline-label" for="pcmTabletStep">
+        Tablet increment
+      </label>
+      ${configSelect('pcmTabletStep','pcmTabletStep',[
+        [1,'Whole tablet'],
+        [.5,'Half: divisible products']
+      ])}`;
   }
 
-  let body='<div class="pcm-detail">Enter weight to calculate.</div>';
+  let dose='—';
+  let volume='—';
+  let frequency='—';
+  let doseNotes='';
+  let frequencyNotes='';
 
   if(result?.neonatal){
-    body=warning(
-      'Neonatal paracetamol requires a separate gestation/PMA dosing profile.'
+    doseNotes=warning(
+      'Neonatal dosing requires a separate gestation/PMA profile.'
     );
   }else if(result){
-    body=`
-      <div class="pcm-grid">
-        <div class="pcm-card primary">
-          <div class="pcm-label">${
-            result.amount===null?'Calculated target':'Per dose'
-          }</div>
-          <div class="pcm-value">${esc(result.amountText)}</div>
-          <div class="pcm-detail">
-            <strong>${num(result.dose)} mg</strong>
-            · ${num(result.dose/result.wt)} mg/kg/dose
-            <br>${esc(result.form.l)}
-          </div>
-        </div>
+    dose=esc(num(result.dose)+' mg');
 
-        <div class="pcm-card">
-          <div class="pcm-label">Interval and dose count</div>
-          <div class="pcm-value small">${result.frequency}</div>
-          <div class="pcm-detail">
-            Minimum interval: ${result.interval} hours<br>
-            Maximum <strong>${result.maximumDoses} doses</strong>
-            in any 24 hours
-          </div>
-        </div>
+    doseNotes=note(
+      num(result.dose/result.wt)+' mg/kg/dose'
+    );
 
-        <div class="pcm-card">
-          <div class="pcm-label">Maximum total in 24 hours</div>
-          <div class="pcm-value small">${num(result.dailyMaximum)} mg</div>
-          <div class="pcm-detail">
-            ${result.dailyRate} mg/kg/day; maximum 4 g/day<br>
-            Dose range: ${range(result.low,result.high,'mg')}<br>
-            ${result.maximumDoses} doses at this amount:
-            ${num(result.dose*result.maximumDoses)} mg
-          </div>
-        </div>
-      </div>
+    doseNotes+=note(
+      'Max '+num(result.dailyMaximum)+' mg in any 24 hours.'
+    );
 
-      ${result.amount===null?warning(
-        'No matching whole/selected unit. Calculated equivalent: '+
-        num(result.dose/result.form.c)+' '+
-        (result.form.t==='syr'?'mL':'units')+'.'
-      ):''}
+    volume=esc(
+      result.amount===null
+        ? equivalentText(formulation,result.dose)
+        : unitLabel(result.amount,formulation.t)
+    );
 
-      ${result.rectal?note(
-        'Rectal profile: 15–20mg/kg/dose Q6H; max 60mg/kg/day; whole suppositories.'
-      ):''}
+    frequency=esc(result.frequency);
 
-      ${!patient.age?note(
-        'Age not entered: standard non-neonatal profile displayed.'
-      ):''}
+    frequencyNotes=note(
+      'At least '+result.interval+'h apart; max '+
+      result.maximumDoses+' doses in any 24h.'
+    );
 
-      ${note(
-        'Daily total includes all oral, rectal and combination-product doses.'
-      )}`;
+    if(result.amount===null){
+      doseNotes+=warning(
+        'No matching whole/selected unit; use another strength or formulation.'
+      );
+    }
+
+    if(!patient.age){
+      doseNotes+=note(
+        'Age not entered: non-neonatal profile displayed.'
+      );
+    }
   }
 
   return `
-    <section class="pcm-box" aria-label="Paracetamol calculator">
-      <div class="pcm-heading">
-        <div>
-          <h2>Paracetamol <span style="font-weight:500">/ Panadol</span></h2>
-          <div class="pcm-sub">Weight-based dose and formulation conversion</div>
+    <tr>
+      <td>
+        <div class="drug-name">Paracetamol (Panadol)</div>
+        <div class="drug-note">
+          Analgesics · Include all paracetamol-containing products
+          in the daily total.
         </div>
-        <button class="pcm-copy" type="button" data-action="copy-pcm"
-          ${result?.copyable?'':'disabled'}>Copy instructions</button>
-      </div>
+      </td>
 
-      <div class="pcm-controls">${controls}</div>
-      ${body}
-      <div id="copyStatus" class="pcm-sub" role="status"></div>
-    </section>`;
+      <td>
+        <div class="form-stack">
+          ${formSelect}
+
+          ${options?`
+            <details class="sources" style="margin-top:0">
+              <summary>Dose options</summary>
+              <div class="form-stack" style="margin-top:7px">
+                ${options}
+              </div>
+            </details>
+          `:''}
+        </div>
+      </td>
+
+      <td class="dose-val">
+        ${dose}
+        ${doseNotes}
+      </td>
+
+      <td class="vol-val">${volume}</td>
+
+      <td class="freq-val">
+        ${frequency}
+        ${frequencyNotes}
+      </td>
+    </tr>`;
 }
 
 function augmentinControls(){
@@ -2707,12 +2713,11 @@ function renderDrugs(patient){
       <label class="toolbar-note">
         Tablet increment
         ${configSelect('tabletStep','tabletStep',[
-          [1,'Whole'],[.5,'Half: divisible products']
+          [1,'Whole'],
+          [.5,'Half: divisible products']
         ])}
       </label>
     </div>
-
-    <div id="pcmContainer">${renderPCM(patient)}</div>
 
     <div class="table-scroll">
       <table class="dtable">
@@ -2725,7 +2730,14 @@ function renderDrugs(patient){
             <th>Frequency</th>
           </tr>
         </thead>
-        <tbody id="drugRows">${renderDrugRows(patient)}</tbody>
+
+        <tbody id="pcmRow">
+          ${renderPCM(patient)}
+        </tbody>
+
+        <tbody id="drugRows">
+          ${renderDrugRows(patient)}
+        </tbody>
       </table>
     </div>
 
