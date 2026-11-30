@@ -2,763 +2,799 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="color-scheme" content="light dark">
-<title>Paediatric Clinical Calculator</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Paediatric Drug Calculator</title>
 
 <style>
 /* ============================================================
-   1. DESIGN TOKENS
+   THEME
    ============================================================ */
 
 :root{
-  color-scheme:light;
-  --bg:#eef3f8;
-  --surface:#ffffff;
-  --surface-alt:#f6f8fc;
-  --surface-hover:#f0f5fb;
-  --border:#dce4ee;
-  --border-strong:#bfcddd;
-  --text:#17283b;
-  --muted:#64758a;
-  --accent:#2563eb;
-  --accent-soft:#eaf1ff;
-  --teal:#087f8c;
-  --teal-soft:#e7f6f6;
-  --amber:#986008;
-  --amber-soft:#fff5de;
-  --red:#ba3444;
-  --red-soft:#fff0f1;
-  --shadow:0 8px 32px rgba(23,40,59,.055);
-  --radius:16px;
-  --font:Inter,ui-sans-serif,system-ui,-apple-system,
-    BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;
+  --bg:#eef2f7;
+  --bg-accent:#e4ebf5;
+  --panel:#fff;
+  --panel-2:#f8fafc;
+  --border:#d9e2ec;
+  --border-strong:#c4d0dd;
+  --text:#12202f;
+  --muted:#5b6b7c;
+  --primary:#0f172a;
+  --primary-2:#1d4ed8;
+  --primary-soft:#dbeafe;
+  --danger:#b91c1c;
+  --danger-soft:#fee2e2;
+  --warn:#f59e0b;
+  --warn-soft:#fef3c7;
+  --ok:#059669;
+  --ok-soft:#d1fae5;
+  --volume:#d63031;
+  --shadow:0 12px 36px rgba(15,23,42,.08);
+  --shadow-soft:0 8px 24px rgba(15,23,42,.06);
+  --ui-font:Inter,Tahoma,Arial,sans-serif;
 }
 
-html[data-theme="dark"]{
+body.dark{
   color-scheme:dark;
-  --bg:#101722;
-  --surface:#182231;
-  --surface-alt:#1d2a3b;
-  --surface-hover:#223249;
-  --border:#2c3c50;
-  --border-strong:#435975;
-  --text:#e6edf7;
-  --muted:#a0b1c6;
-  --accent:#8ab8ff;
-  --accent-soft:#203653;
-  --teal:#7bd6d6;
-  --teal-soft:#17383c;
-  --amber:#f2c36e;
-  --amber-soft:#3b311f;
-  --red:#ff9da8;
-  --red-soft:#3b2630;
-  --shadow:0 8px 32px rgba(0,0,0,.12);
+  --bg:#111420;
+  --bg-accent:#0d1017;
+  --panel:#1c2035;
+  --panel-2:#242940;
+  --border:#333a55;
+  --border-strong:#46516f;
+  --text:#e8ecf4;
+  --muted:#a0aec0;
+  --primary:#e8ecf4;
+  --primary-2:#93c5fd;
+  --primary-soft:#203453;
+  --danger:#fca5a5;
+  --ok:#6ee7b7;
+  --volume:#ff7675;
 }
 
 /* ============================================================
-   2. BASE AND SHARED COMPONENTS
+   BASE
    ============================================================ */
 
-*{box-sizing:border-box}
+*{box-sizing:border-box;margin:0;padding:0}
+
+html,body{
+  min-height:100vh;
+  color:var(--text);
+  font-family:var(--ui-font);
+  font-size:15px;
+  -webkit-font-smoothing:antialiased;
+  -moz-osx-font-smoothing:grayscale;
+}
 
 body{
-  margin:0;
-  background:var(--bg);
-  color:var(--text);
-  font:14px/1.5 var(--font);
-  -webkit-font-smoothing:antialiased;
+  padding:20px;
+  background:radial-gradient(
+    circle at top left,#f8fbff 0%,var(--bg) 42%,var(--bg-accent) 100%
+  );
 }
 
-button,input,select,textarea{font:inherit}
-button,input,select{min-height:40px}
+body.dark{
+  background:radial-gradient(
+    circle at top left,#161926 0%,#111420 42%,#0d1017 100%
+  );
+}
+
+.container{max-width:1180px;margin:0 auto}
+[hidden]{display:none!important}
+
+button,input,select,textarea{font-family:var(--ui-font)}
 
 button{
+  border:0;
+  border-radius:12px;
+  padding:10px 16px;
+  font-size:14px;
+  font-weight:800;
   cursor:pointer;
-  border:1px solid var(--border);
-  border-radius:10px;
-  padding:8px 13px;
-  background:var(--surface);
-  color:var(--text);
-  font-weight:700;
+  transition:transform .16s,box-shadow .16s,opacity .16s,background .16s;
 }
 
-button:hover{background:var(--surface-hover)}
-button:disabled{cursor:default;opacity:.45}
-
-button.primary{
-  background:#2563eb;
-  border-color:#2563eb;
-  color:#fff;
-}
-button.primary:hover{background:#1d4ed8}
-
-input,select,textarea{
-  border:1px solid var(--border-strong);
-  border-radius:9px;
-  padding:8px 10px;
-  background:var(--surface);
-  color:var(--text);
-  max-width:100%;
-}
-
-input::placeholder{color:var(--muted)}
-input[type="checkbox"]{
-  min-height:auto;
-  accent-color:#2563eb;
-}
+button:hover{transform:translateY(-1px)}
+button:active{transform:translateY(0)}
+button:disabled{opacity:.4;cursor:not-allowed;transform:none}
 
 :focus-visible{
-  outline:3px solid rgba(59,130,246,.35);
+  outline:3px solid rgba(96,165,250,.55);
   outline-offset:2px;
 }
 
-[hidden]{display:none!important}
-
-h1,h2,h3,p{margin:0}
-h1{font-size:25px;letter-spacing:-.04em}
-h2{font-size:19px;letter-spacing:-.025em}
-h3{font-size:15px}
-
-a{color:var(--accent)}
-small,.small{font-size:12px}
-.muted{color:var(--muted)}
-.numeric{font-variant-numeric:tabular-nums}
-.stack{display:grid;gap:8px}
-.row{display:flex;align-items:center;flex-wrap:wrap;gap:10px}
-.spread{justify-content:space-between}
-.empty{padding:28px;text-align:center;color:var(--muted)}
-
-.shell{
-  max-width:1400px;
-  margin:0 auto;
-  padding:24px;
-}
-
-.surface{
-  background:var(--surface);
-  border:1px solid var(--border);
-  border-radius:var(--radius);
-  box-shadow:var(--shadow);
-}
-
-.field{
-  display:flex;
-  flex-direction:column;
-  gap:5px;
-}
-.field>span,.field>label{
-  font-size:11px;
-  font-weight:800;
-  color:var(--muted);
-  letter-spacing:.04em;
-  text-transform:uppercase;
-}
-
-.badge{
-  display:inline-block;
-  border-radius:6px;
-  padding:3px 6px;
-  background:var(--accent-soft);
-  color:var(--accent);
-  font-size:10px;
-  font-weight:800;
-  letter-spacing:.025em;
-  vertical-align:middle;
-}
-.badge.amber{background:var(--amber-soft);color:var(--amber)}
-.badge.red{background:var(--red-soft);color:var(--red)}
-.badge.teal{background:var(--teal-soft);color:var(--teal)}
-
-.flag{
-  font-size:11px;
-  line-height:1.5;
-  color:var(--amber);
-  margin-top:5px;
-}
-.flag.red{color:var(--red)}
-
-.footnote{
-  color:var(--muted);
-  font-size:11px;
-  line-height:1.6;
-}
+a{color:var(--primary-2)}
 
 /* ============================================================
-   3. HEADER AND NAVIGATION
+   HEADER
    ============================================================ */
 
-.header{padding:22px;margin-bottom:16px}
-
-.brand{
-  color:var(--teal);
-  font-size:10px;
-  font-weight:850;
-  text-transform:uppercase;
-  letter-spacing:.13em;
-  margin-bottom:5px;
+.header{
+  background:linear-gradient(135deg,#fff 0%,#f6f9fc 100%);
+  border:1px solid var(--border);
+  border-radius:18px;
+  padding:22px 24px;
+  box-shadow:var(--shadow-soft);
+  margin-bottom:16px;
 }
 
-.header-actions{display:flex;gap:8px}
-
-.patient-fields{
+.header-top{
   display:flex;
-  align-items:flex-end;
+  justify-content:space-between;
+  align-items:center;
   flex-wrap:wrap;
-  gap:14px;
-  margin-top:22px;
+  gap:12px;
 }
 
-.weight-input{width:105px}
-.date-parts{display:flex;gap:5px}
-.date-parts input{text-align:center}
-.year-input{width:85px}
-.month-input,.day-input{width:58px}
-.sex-input{width:100px}
-.temperature-input{width:95px}
-
-.summary{
-  display:flex;
-  flex-wrap:wrap;
-  gap:8px;
-  margin-top:16px;
+.header h1{
+  font-size:26px;
+  font-weight:800;
+  letter-spacing:-.02em;
+  color:var(--primary);
 }
-.summary:empty{display:none}
+.header h1 span{margin-right:6px}
 
-.chip{
+.brand-badge{
   display:inline-flex;
   align-items:center;
-  gap:5px;
-  border-radius:8px;
-  background:var(--surface-alt);
-  color:var(--text);
-  padding:6px 10px;
+  gap:6px;
   font-size:12px;
   font-weight:700;
+  letter-spacing:.08em;
+  text-transform:uppercase;
+  color:var(--primary-2);
+  background:var(--primary-soft);
+  border:1px solid #bfdbfe;
+  padding:7px 12px;
+  border-radius:999px;
+  margin-bottom:10px;
 }
-.chip.accent{background:var(--accent-soft);color:var(--accent)}
-.chip.teal{background:var(--teal-soft);color:var(--teal)}
-.chip.red{background:var(--red-soft);color:var(--red)}
 
-.tabs{
+.header-right{
   display:flex;
-  gap:6px;
-  margin-bottom:14px;
-  overflow-x:auto;
+  gap:10px;
+  align-items:center;
+  flex-wrap:wrap;
 }
-.tab{white-space:nowrap;background:transparent;border-color:transparent}
-.tab[aria-selected="true"]{
-  background:var(--surface);
-  border-color:var(--border);
-  color:var(--accent);
-  box-shadow:var(--shadow);
+.header-fields{margin-top:12px}
+
+.hdr-input{
+  width:76px;
+  padding:10px 12px;
+  border:1px solid var(--border-strong);
+  border-radius:12px;
+  font-size:15px;
+  background:var(--panel);
+  color:var(--text);
+  text-align:center;
+  outline:none;
+}
+
+.hdr-input::placeholder{color:#94a3b8}
+.hdr-input.year{width:120px}
+.hdr-input.date-part{width:60px}
+.hdr-input.scan-part{width:70px}
+
+.hdr-input:focus,
+.hdr-select:focus,
+.search-input:focus,
+.form-select:focus,
+.inline-input:focus{
+  border-color:#60a5fa;
+  box-shadow:0 0 0 4px rgba(96,165,250,.16);
+}
+
+.hdr-label{
+  font-size:13px;
+  font-weight:800;
+  color:#334155;
+  letter-spacing:.01em;
+  margin-right:2px;
+}
+
+.hdr-select{
+  padding:10px 12px;
+  border:1px solid var(--border-strong);
+  border-radius:12px;
+  font-size:15px;
+  background:var(--panel);
+  color:var(--text);
+  outline:none;
+  cursor:pointer;
+}
+
+.dark-toggle{
+  appearance:none;
+  border:1px solid var(--border);
+  background:rgba(255,255,255,.7);
+  border-radius:10px;
+  padding:8px 12px;
+  font-size:16px;
+  display:inline-flex;
+  align-items:center;
+  gap:4px;
+  line-height:1;
+}
+.dark-toggle:hover{transform:scale(1.08)}
+
+.btn-clear{
+  background:#eef2f7;
+  color:var(--text);
+  border:1px solid var(--border);
+  box-shadow:0 4px 10px rgba(15,23,42,.04);
+}
+.btn-clear:hover{background:#dfe6e9;border-color:#94a3b8}
+
+/* ============================================================
+   CHIPS / TABS / PANEL
+   ============================================================ */
+
+.info-bar{
+  display:flex;
+  flex-wrap:wrap;
+  gap:10px;
+  margin-bottom:16px;
+}
+
+.chip{
+  background:var(--panel);
+  border:1px solid var(--border);
+  border-radius:999px;
+  padding:8px 16px;
+  font-size:14px;
+  font-weight:700;
+  box-shadow:0 1px 3px rgba(0,0,0,.04);
+}
+.chip.age{color:#6c5ce7}
+.chip.pct{color:#e17055}
+.chip.temp{color:var(--volume)}
+.chip.wt{color:#00b894}
+.chip.invalid{color:var(--danger)}
+
+.tabs{display:flex;gap:5px;flex-wrap:wrap}
+
+.tab{
+  padding:11px 18px;
+  border-radius:12px 12px 0 0;
+  font-size:14px;
+  font-weight:800;
+  background:var(--panel-2);
+  color:var(--muted);
+  border:1px solid var(--border);
+  border-bottom:none;
+}
+.tab:hover{border-color:#94a3b8;color:var(--text)}
+.tab.active{
+  background:var(--panel);
+  color:var(--text);
+  border-color:var(--border-strong);
+  box-shadow:0 -4px 12px rgba(15,23,42,.04);
+}
+
+.panel{
+  background:var(--panel);
+  border:1px solid var(--border);
+  border-radius:0 18px 18px 18px;
+  padding:22px;
+  box-shadow:var(--shadow-soft);
+  margin-bottom:16px;
+  min-height:200px;
+}
+
+.toolbar{
+  display:flex;
+  gap:10px;
+  flex-wrap:wrap;
+  align-items:center;
+  margin-bottom:16px;
+}
+
+.search-input{
+  min-width:220px;
+  flex:1;
+  padding:11px 14px;
+  border:1px solid var(--border-strong);
+  border-radius:12px;
+  font-size:15px;
+  background:var(--panel);
+  color:var(--text);
+  outline:none;
+}
+
+.toolbar-note{
+  display:inline-flex;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:7px;
+  font-size:12px;
+  color:var(--muted);
+  font-weight:700;
+}
+
+.icon-btn{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:6px;
+  border:1px solid var(--border);
+  background:var(--panel-2);
+  color:var(--text);
+  border-radius:12px;
+  padding:10px 13px;
+  font-size:14px;
+  font-weight:900;
+}
+.icon-btn.active{
+  background:linear-gradient(135deg,#1d4ed8,#2563eb);
+  color:#fff;
+  border-color:#2563eb;
 }
 
 /* ============================================================
-   4. PARACETAMOL
+   DRUG TABLE
    ============================================================ */
 
-.pcm{
-  padding:22px;
-  margin-bottom:18px;
-  border-top:3px solid #2563eb;
+.table-scroll{overflow-x:auto}
+
+.dtable{width:100%;border-collapse:collapse}
+
+.dtable th{
+  text-align:left;
+  font-size:12px;
+  text-transform:uppercase;
+  color:var(--muted);
+  padding:10px 12px;
+  border-bottom:2px solid var(--border);
+  letter-spacing:.06em;
+  font-weight:800;
+  background:var(--panel);
 }
 
-.section-heading{
+.dtable td{
+  padding:12px;
+  border-bottom:1px solid var(--border);
+  vertical-align:top;
+  font-size:15px;
+}
+.dtable tbody tr:hover{background:var(--panel-2)}
+
+.drug-name{font-weight:800;font-size:15px;color:var(--text)}
+.drug-note{
+  color:var(--muted);
+  font-size:12px;
+  margin-top:3px;
+  line-height:1.35;
+}
+
+.form-select{
+  padding:8px 12px;
+  border:1px solid var(--border-strong);
+  border-radius:10px;
+  font-size:14px;
+  background:var(--panel);
+  cursor:pointer;
+  max-width:260px;
+  color:var(--text);
+  outline:none;
+}
+.form-stack{
   display:flex;
+  flex-direction:column;
+  gap:7px;
   align-items:flex-start;
+}
+.form-stack .form-select{width:100%}
+
+.dose-val{
+  font-weight:800;
+  color:var(--primary-2);
+  font-size:15px;
+  min-width:120px;
+}
+
+.vol-val{
+  font-weight:800;
+  color:var(--volume);
+  font-size:15px;
+  min-width:120px;
+}
+
+.freq-val{
+  color:var(--muted);
+  font-size:14px;
+  font-weight:600;
+  min-width:90px;
+}
+
+.age-warn{
+  background:linear-gradient(135deg,#fee2e2,#fef2f2)!important;
+}
+
+.age-badge{
+  display:inline-block;
+  background:var(--warn-soft);
+  color:#92400e;
+  font-size:10px;
+  padding:2px 5px;
+  border-radius:5px;
+  font-weight:800;
+  margin-left:5px;
+  vertical-align:middle;
+}
+
+.calc-note{
+  color:var(--muted);
+  font-size:12px;
+  line-height:1.5;
+  margin-top:7px;
+  font-weight:400;
+}
+
+.warn-line{
+  color:var(--danger);
+  font-weight:800;
+  font-size:12px;
+  margin-top:7px;
+  line-height:1.5;
+}
+
+.inline-label{font-size:12px;color:var(--muted)}
+.inline-input{
+  width:90px;
+  padding:8px;
+  border:1px solid var(--border-strong);
+  border-radius:9px;
+  background:var(--panel);
+  color:var(--text);
+  outline:none;
+}
+
+.empty{
+  padding:35px;
+  text-align:center;
+  color:var(--muted);
+}
+
+/* ============================================================
+   PARACETAMOL — ORIGINAL V3 LAYOUT
+   ============================================================ */
+
+.pcm-box{
+  background:var(--panel-2);
+  border:1px solid var(--border);
+  border-radius:18px;
+  padding:20px;
+  margin-bottom:18px;
+}
+
+.pcm-heading{
+  display:flex;
   justify-content:space-between;
+  align-items:flex-start;
   flex-wrap:wrap;
   gap:12px;
   margin-bottom:16px;
 }
+.pcm-heading h2{
+  font-size:21px;
+  color:var(--text);
+  letter-spacing:-.025em;
+}
+
+.pcm-sub{
+  color:var(--muted);
+  font-size:12px;
+  line-height:1.6;
+  margin-top:5px;
+}
 
 .pcm-controls{
   display:flex;
-  align-items:flex-end;
   flex-wrap:wrap;
-  gap:12px;
-  margin-bottom:18px;
+  align-items:center;
+  gap:10px 14px;
+  margin-bottom:16px;
 }
+.pcm-controls label{
+  display:flex;
+  align-items:center;
+  gap:7px;
+  color:var(--text);
+  font-size:12px;
+  font-weight:800;
+}
+.pcm-controls .form-select{max-width:290px}
 
-.pcm-controls select{max-width:250px}
-
-.metrics{
+.pcm-grid{
   display:grid;
-  grid-template-columns:1.15fr 1fr 1fr;
+  grid-template-columns:1.25fr 1fr 1fr;
   gap:12px;
 }
-.metric{
-  padding:17px;
-  background:var(--surface-alt);
+.pcm-card{
+  background:var(--panel);
   border:1px solid var(--border);
-  border-radius:12px;
+  border-radius:14px;
+  padding:17px;
   min-width:0;
 }
-.metric.main{
-  background:var(--accent-soft);
-  border-color:transparent;
-}
-.metric-label{
-  font-size:10px;
-  text-transform:uppercase;
-  letter-spacing:.075em;
-  color:var(--muted);
-  font-weight:850;
-  margin-bottom:8px;
-}
-.metric-value{
-  font-size:26px;
-  line-height:1.2;
-  font-weight:850;
-  letter-spacing:-.035em;
-  overflow-wrap:anywhere;
-}
-.metric.main .metric-value{color:var(--accent)}
-.metric-sub{font-size:12px;color:var(--muted);margin-top:8px}
-
-/* ============================================================
-   5. FORMULARY
-   ============================================================ */
-
-.toolbar{
-  display:flex;
-  align-items:flex-end;
-  flex-wrap:wrap;
-  gap:12px;
-  margin-bottom:12px;
-}
-.search-field{flex:1;min-width:230px}
-.search-field input{width:100%}
-
-.table-wrap{overflow:auto;border-radius:var(--radius)}
-
-table{
-  width:100%;
-  border-collapse:collapse;
-  text-align:left;
-}
-th{
-  padding:12px 14px;
-  color:var(--muted);
-  font-size:10px;
-  text-transform:uppercase;
-  letter-spacing:.07em;
-  background:var(--surface-alt);
-  border-bottom:1px solid var(--border);
-  white-space:nowrap;
-}
-td{
-  padding:15px 14px;
-  vertical-align:top;
-  border-bottom:1px solid var(--border);
-}
-tbody tr:last-child td{border-bottom:0}
-tbody tr:hover{background:var(--surface-hover)}
-td.drug-cell{min-width:220px;max-width:310px}
-td.form-cell{min-width:220px;width:250px}
-td.dose-cell{min-width:155px}
-td.amount-cell{min-width:155px}
-td.frequency-cell{min-width:90px}
-td.action-cell{width:55px}
-
-.drug-name{font-weight:850;margin-bottom:4px}
-.drug-note{color:var(--muted);font-size:11px;line-height:1.55}
-.form-stack{display:grid;gap:8px}
-.form-stack select{width:100%;font-size:12px}
-.form-stack .field{font-size:11px}
-
-.dose-value{color:var(--accent);font-weight:850}
-.amount-value{color:var(--teal);font-weight:850}
-.frequency-value{font-size:12px;font-weight:750}
-.result-line+.result-line{margin-top:10px}
-.result-label{
-  display:block;
-  color:var(--muted);
-  font-size:10px;
-  font-weight:700;
-  margin-bottom:2px;
-}
-.result-note{color:var(--muted);font-size:11px;margin-top:5px}
-
-.copy-row{padding:5px 8px;min-height:32px;font-size:11px}
-.row-outside .drug-name{color:var(--amber)}
-.local-label{margin-left:4px}
-
-/* ============================================================
-   6. GROWTH, PREGNANCY AND SETTINGS
-   ============================================================ */
-
-.tool-panel{padding:22px}
-.chart{
-  margin-top:18px;
-  background:var(--surface-alt);
-  border-radius:12px;
-  padding:10px;
-}
-.chart svg{display:block;width:100%;height:auto;min-height:260px}
-.chart text{font-family:var(--font);fill:var(--muted)}
-.legend{display:flex;gap:12px;flex-wrap:wrap;margin-top:12px}
-.legend-item{font-size:11px;color:var(--muted)}
-.legend-dot{
-  display:inline-block;width:16px;height:3px;
-  vertical-align:middle;margin-right:5px;
+.pcm-card.primary{
+  border-color:#60a5fa;
+  box-shadow:inset 0 3px 0 #2563eb;
 }
 
-.preg-fields{
-  display:flex;align-items:flex-end;gap:14px;
-  flex-wrap:wrap;margin:20px 0;
-}
-.preg-fields input[type="date"]{min-width:170px}
-.preg-fields input[type="number"]{width:80px}
-
-.settings{
-  padding:16px 20px;
-  margin-top:18px;
-}
-.settings summary{cursor:pointer;font-size:12px;font-weight:800}
-.settings-content{
-  display:grid;gap:14px;margin-top:16px;
-}
-.settings-line{
-  display:flex;align-items:center;gap:8px;
-  flex-wrap:wrap;font-size:12px;
-}
-.status{
+.pcm-label{
   color:var(--muted);
   font-size:11px;
-  min-height:17px;
-  margin-top:10px;
+  font-weight:800;
+  text-transform:uppercase;
+  letter-spacing:.06em;
+  margin-bottom:9px;
 }
-
-.footer{
-  display:flex;justify-content:space-between;
-  gap:12px;flex-wrap:wrap;
-  padding:16px 2px;
-  color:var(--muted);font-size:11px;
+.pcm-value{
+  color:var(--primary-2);
+  font-size:30px;
+  font-weight:900;
+  line-height:1.15;
+  overflow-wrap:anywhere;
 }
+.pcm-value.small{font-size:23px}
 
-textarea.copy-fallback{width:100%;margin-top:10px}
+.pcm-detail{
+  color:var(--muted);
+  font-size:13px;
+  line-height:1.6;
+  margin-top:9px;
+}
+.pcm-copy{background:#1d4ed8;color:#fff}
 
 /* ============================================================
-   7. RESPONSIVE AND PRINT
+   GROWTH / PREGNANCY / REFERENCES
    ============================================================ */
 
-@media(max-width:800px){
-  .shell{padding:12px}
-  .header,.pcm,.tool-panel{padding:16px}
-  h1{font-size:21px}
-  .metrics{grid-template-columns:1fr}
-  .metric-value{font-size:24px}
-  .patient-fields{gap:10px}
-  .toolbar{gap:9px}
-  td,th{padding:12px 10px}
-  td.drug-cell{min-width:200px}
-  .header-actions button{font-size:12px}
+.chart-wrap{display:grid;grid-template-columns:1fr;gap:14px}
+.chart-card{
+  background:var(--panel-2);
+  border:1px solid var(--border);
+  border-radius:16px;
+  padding:16px;
+}
+.chart-box{width:100%;height:440px;position:relative}
+.chart-box svg{width:100%;height:100%;display:block}
+.chart-box text{font-family:var(--ui-font)}
+
+.chart-legend{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.legend-item{
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  font-size:12px;
+  font-weight:800;
+  color:var(--muted);
+}
+.legend-line{width:18px;height:3px;border-radius:999px}
+
+.result-card{
+  background:var(--panel);
+  border:1px solid var(--border);
+  border-radius:14px;
+  padding:14px;
+  color:var(--text);
+  line-height:1.5;
+}
+.date-kind-box{
+  display:flex;
+  gap:10px;
+  align-items:center;
+  flex-wrap:wrap;
+  background:var(--panel-2);
+  border:1px solid var(--border);
+  border-radius:16px;
+  padding:14px;
+  margin-bottom:14px;
+}
+.date-kind-box .hint{
+  color:var(--muted);
+  font-size:13px;
+  font-weight:700;
+}
+.result-big{
+  font-size:22px;
+  font-weight:900;
+  color:var(--primary-2);
+  margin:6px 0;
+}
+.result-small{
+  font-size:13px;
+  color:var(--muted);
+  font-weight:700;
+  line-height:1.6;
+}
+
+.sources{
+  margin-top:16px;
+  color:var(--muted);
+  font-size:12px;
+  line-height:1.7;
+}
+.sources summary{cursor:pointer;font-weight:800}
+.copy-fallback{
+  width:100%;
+  margin-top:8px;
+  padding:10px;
+  background:var(--panel);
+  color:var(--text);
+  border:1px solid var(--border);
+  border-radius:10px;
+}
+
+/* ============================================================
+   DARK MODE DETAILS
+   ============================================================ */
+
+body.dark .header{
+  background:linear-gradient(135deg,#1c2035 0%,#181c2e 100%);
+  border-color:#2a3050;
+}
+body.dark .brand-badge{
+  background:rgba(59,130,246,.15);
+  border-color:rgba(59,130,246,.3);
+  color:#7cb3f4;
+}
+body.dark .hdr-label{color:#a0aec0}
+body.dark .hdr-input,
+body.dark .hdr-select,
+body.dark .search-input,
+body.dark .form-select{
+  background:#242940;
+  border-color:#333a55;
+  color:#dce3ef;
+}
+body.dark .dark-toggle{
+  background:rgba(255,255,255,.08);
+  border-color:#3a4060;
+  color:#cad3e0;
+}
+body.dark .chip.age{color:#a29bfe}
+body.dark .chip.pct{color:#fab1a0}
+body.dark .chip.wt{color:#55efc4}
+body.dark .age-warn{
+  background:linear-gradient(
+    135deg,rgba(239,68,68,.12),rgba(239,68,68,.06)
+  )!important;
+}
+body.dark .age-badge{background:#49361a;color:#fcd34d}
+body.dark .btn-clear{
+  background:#242940;
+  border-color:#333a55;
+  color:#c4d0e0;
+}
+body.dark .btn-clear:hover{background:#2d3450}
+
+/* ============================================================
+   RESPONSIVE / PRINT
+   ============================================================ */
+
+@media(max-width:760px){
+  html,body{font-size:13px}
+  body{padding:12px}
+  .container{max-width:100%}
+  .header{padding:14px 16px}
+  .header h1{font-size:20px}
+  .header-top{align-items:flex-start}
+  .tab{padding:8px 11px;font-size:11px}
+  .panel{padding:12px}
+  .dtable td{padding:8px 6px;font-size:13px}
+  .dtable th{padding:10px 6px;font-size:10px}
+  .drug-name{font-size:13px}
+  .dose-val,.vol-val{font-size:13px}
+  .freq-val{font-size:12px}
+  .form-select{max-width:180px;font-size:12px}
+  .hdr-input{font-size:13px;padding:8px;width:64px}
+  .hdr-input.year{width:90px}
+  .hdr-input.date-part{width:53px}
+  .hdr-select{font-size:13px;padding:8px}
+  .pcm-box{padding:14px}
+  .pcm-grid{grid-template-columns:1fr}
+  .pcm-value{font-size:28px}
+  .pcm-controls{align-items:stretch;flex-direction:column}
+  .pcm-controls label{justify-content:space-between}
+  .pcm-controls .form-select{max-width:100%}
+  .chart-box{height:360px}
 }
 
 @media print{
-  :root,html[data-theme="dark"]{
-    --bg:#fff;--surface:#fff;--surface-alt:#fff;
-    --text:#111;--muted:#555;--accent:#111;
-    --teal:#111;--border:#ddd;--shadow:none;
-  }
-  .shell{max-width:none;padding:0}
-  .header-actions,.tabs,.toolbar,.pcm-controls,
-  .settings,.copy-row,#copyPCM,.status,.action-cell{
+  .dark-toggle,.btn-clear,.tabs,.pcm-copy,
+  .toolbar,.pcm-controls,.sources{
     display:none!important;
   }
-  .surface{box-shadow:none}
-  .table-wrap{overflow:visible}
-  .metric,tr{break-inside:avoid}
-  th{position:static}
+  body,body.dark{
+    --panel:#fff;
+    --panel-2:#fff;
+    --text:#111;
+    --muted:#444;
+    --primary:#111;
+    --primary-2:#111;
+    --volume:#111;
+    --border:#ddd;
+    background:#fff!important;
+    color:#111!important;
+  }
+  .header{background:#fff!important}
+  .panel,.pcm-box,.pcm-card{box-shadow:none!important}
+  .table-scroll{overflow:visible}
+  .pcm-card,tr{break-inside:avoid}
 }
 </style>
 </head>
 
 <body>
-<div class="shell">
+<div class="container">
 
-  <header class="surface header">
-    <div class="row spread">
-      <div>
-        <div class="brand">Dr. Ray Leung Limited</div>
-        <h1>Paediatric Clinical Calculator</h1>
-      </div>
-      <div class="header-actions">
-        <button id="themeButton" type="button"
-          aria-label="Toggle colour theme">Dark mode</button>
-        <button type="button" data-action="print">Print</button>
-        <button type="button" data-action="clear">New patient</button>
+  <header class="header">
+    <div class="brand-badge">Dr. Ray Leung Limited</div>
+
+    <div class="header-top">
+      <h1><span>🧒</span>Paed Drug Calculator</h1>
+      <div class="header-right">
+        <button class="dark-toggle" id="darkToggle"
+          type="button" title="Toggle dark mode"
+          aria-label="Toggle dark mode">🌙</button>
       </div>
     </div>
 
-    <div class="patient-fields">
-      <label class="field">
-        <span>Weight · kg</span>
-        <input id="weight" class="weight-input numeric"
-          data-patient="weight" type="number"
-          min="0.5" max="150" step="0.1" placeholder="kg">
-      </label>
+    <div class="header-right header-fields">
+      <label class="hdr-label" for="wt">Wt</label>
+      <input id="wt" class="hdr-input" type="number"
+        placeholder="kg" step="0.1" min="0.5" max="150"
+        data-patient="wt" aria-label="Weight in kilograms">
 
-      <div class="field">
-        <span id="dobLabel">Date of birth</span>
-        <div class="date-parts" role="group" aria-labelledby="dobLabel">
-          <input id="dobYear" class="year-input numeric"
-            data-patient="year" type="text" inputmode="numeric"
-            maxlength="4" placeholder="YYYY" aria-label="DOB year">
-          <input id="dobMonth" class="month-input numeric"
-            data-patient="month" type="text" inputmode="numeric"
-            maxlength="2" placeholder="MM" aria-label="DOB month">
-          <input id="dobDay" class="day-input numeric"
-            data-patient="day" type="text" inputmode="numeric"
-            maxlength="2" placeholder="DD" aria-label="DOB day">
-        </div>
-      </div>
+      <span class="hdr-label" id="dateLabel">DOB / Date</span>
+      <input id="dob-y" class="hdr-input year" type="number"
+        placeholder="YYYY" data-patient="year"
+        aria-label="Date year">
+      <input id="dob-m" class="hdr-input date-part" type="number"
+        placeholder="MM" data-patient="month"
+        aria-label="Date month">
+      <input id="dob-d" class="hdr-input date-part" type="number"
+        placeholder="DD" data-patient="day"
+        aria-label="Date day">
 
-      <label class="field">
-        <span>Sex · growth</span>
-        <select id="sex" class="sex-input" data-patient="sex">
-          <option value="M">Male</option>
-          <option value="F">Female</option>
-        </select>
-      </label>
+      <select id="gender" class="hdr-select"
+        data-patient="gender" aria-label="Sex for growth reference">
+        <option value="M">♂</option>
+        <option value="F">♀</option>
+      </select>
 
-      <label class="field">
-        <span>Temperature · °F</span>
-        <input id="temperature" class="temperature-input numeric"
-          data-patient="temperature" type="number"
-          step="0.1" placeholder="°F">
-      </label>
+      <label class="hdr-label" for="temp-f">°F</label>
+      <input id="temp-f" class="hdr-input" type="number"
+        placeholder="°F" step="0.1" data-patient="temperature"
+        aria-label="Temperature in Fahrenheit">
+
+      <button id="clearButton" class="btn-clear"
+        type="button">Clear</button>
     </div>
-
-    <div id="patientSummary" class="summary numeric" aria-live="polite"></div>
   </header>
 
-  <nav class="tabs" role="tablist" aria-label="Calculators">
-    <button id="tab-drugs" class="tab" type="button" role="tab"
-      data-tab="drugs" aria-controls="panel-drugs"
-      aria-selected="true">Drug calculator</button>
-    <button id="tab-growth" class="tab" type="button" role="tab"
-      data-tab="growth" aria-controls="panel-growth"
-      aria-selected="false" tabindex="-1">Growth chart</button>
-    <button id="tab-pregnancy" class="tab" type="button" role="tab"
-      data-tab="pregnancy" aria-controls="panel-pregnancy"
-      aria-selected="false" tabindex="-1">Pregnancy dating</button>
+  <div class="info-bar" id="infoBar" aria-live="polite"></div>
+
+  <nav class="tabs" id="tabBar" role="tablist"
+    aria-label="Calculators">
+    <button id="tab-drugs" class="tab active"
+      type="button" role="tab" data-tab="drugs"
+      aria-selected="true" aria-controls="mainPanel">Drugs</button>
+    <button id="tab-growth" class="tab"
+      type="button" role="tab" data-tab="growth"
+      aria-selected="false" aria-controls="mainPanel"
+      tabindex="-1">Growth Chart</button>
+    <button id="tab-pregwheel" class="tab"
+      type="button" role="tab" data-tab="pregwheel"
+      aria-selected="false" aria-controls="mainPanel"
+      tabindex="-1">Pregnancy Wheel</button>
   </nav>
 
-  <main>
-    <section id="panel-drugs" role="tabpanel" aria-labelledby="tab-drugs">
-
-      <section class="surface pcm" aria-labelledby="pcmHeading">
-        <div class="section-heading">
-          <div>
-            <h2 id="pcmHeading">Paracetamol <span class="muted">/ Panadol</span></h2>
-            <div class="small muted">Dose, formulation and rolling 24-hour limit</div>
-          </div>
-          <button id="copyPCM" type="button" class="primary"
-            data-action="copy-pcm" disabled>Copy regimen</button>
-        </div>
-
-        <div class="pcm-controls">
-          <label class="field">
-            <span>Formulation</span>
-            <select id="pcmForm" data-setting="pcmForm"></select>
-          </label>
-          <label class="field">
-            <span>Oral target</span>
-            <select id="pcmTarget" data-setting="pcmTarget">
-              <option value="10">10 mg/kg/dose</option>
-              <option value="12.5">12.5 mg/kg/dose</option>
-              <option value="15">15 mg/kg/dose</option>
-            </select>
-          </label>
-          <label class="field">
-            <span>Oral daily profile</span>
-            <select id="pcmDaily" data-setting="pcmDaily">
-              <option value="60">60 mg/kg/day · max 4 doses</option>
-              <option value="75">75 mg/kg/day · max 5 doses</option>
-            </select>
-          </label>
-          <label class="field">
-            <span>Liquid step</span>
-            <select id="liquidStep" data-setting="liquidStep">
-              <option value="0.1">0.1 mL</option>
-              <option value="0.5">0.5 mL</option>
-            </select>
-          </label>
-          <label class="field">
-            <span>PCM tablet increment</span>
-            <select id="pcmTabletStep" data-setting="pcmTabletStep">
-              <option value="1">Whole tablet</option>
-              <option value="0.5">Half · divisible product</option>
-            </select>
-          </label>
-        </div>
-
-        <div id="pcmResult"></div>
-      </section>
-
-      <div class="toolbar">
-        <label class="field search-field">
-          <span>Search formulary</span>
-          <input id="search" type="search"
-            placeholder="Drug, brand, category or profile..."
-            autocomplete="off">
-        </label>
-        <label class="field">
-          <span>Category</span>
-          <select id="category"></select>
-        </label>
-        <label class="field">
-          <span>Display</span>
-          <select id="doseDisplay" data-setting="doseDisplay">
-            <option value="exact">Calculated equivalents</option>
-            <option value="practical">Practical units where exact</option>
-          </select>
-        </label>
-        <label class="field">
-          <span>Tablet increment</span>
-          <select id="tabletStep" data-setting="tabletStep">
-            <option value="1">Whole</option>
-            <option value="0.5">Half · divisible products</option>
-          </select>
-        </label>
-      </div>
-
-      <div class="surface table-wrap">
-        <table aria-label="Paediatric drug doses">
-          <thead>
-            <tr>
-              <th>Drug / dosing profile</th>
-              <th>Formulation / regimen</th>
-              <th>Dose</th>
-              <th>Volume / amount</th>
-              <th>Frequency</th>
-              <th class="action-cell"><span class="muted">Copy</span></th>
-            </tr>
-          </thead>
-          <tbody id="drugRows"></tbody>
-        </table>
-      </div>
-      <div id="drugCount" class="status"></div>
-    </section>
-
-    <section id="panel-growth" role="tabpanel"
-      aria-labelledby="tab-growth" hidden>
-      <div class="surface tool-panel">
-        <div class="section-heading">
-          <div>
-            <h2>Weight for age</h2>
-            <div class="small muted">Sex-specific curves · P2, 9, 25, 50, 75, 91, 98</div>
-          </div>
-          <label class="field">
-            <span>Range</span>
-            <select id="growthRange">
-              <option value="216">0–18 years</option>
-              <option value="36">0–3 years</option>
-            </select>
-          </label>
-        </div>
-        <div id="growthSummary" class="summary"></div>
-        <div id="growthChart" class="chart"></div>
-        <div id="growthLegend" class="legend"></div>
-        <p class="footnote" style="margin-top:14px">
-          Dataset: supplied reference table; source not specified.
-          Percentiles use linear interpolation, not LMS modelling.
-        </p>
-      </div>
-    </section>
-
-    <section id="panel-pregnancy" role="tabpanel"
-      aria-labelledby="tab-pregnancy" hidden>
-      <div class="surface tool-panel">
-        <h2>Pregnancy dating</h2>
-        <p class="small muted">Independent of patient DOB · 280-day LMP model</p>
-
-        <div class="preg-fields">
-          <label class="field">
-            <span>Date represents</span>
-            <select id="pregKind" data-pregnancy="kind">
-              <option value="LMP">LMP</option>
-              <option value="EDD">EDD</option>
-              <option value="SCAN">Ultrasound date</option>
-            </select>
-          </label>
-
-          <label class="field">
-            <span>Reference date</span>
-            <input id="pregDate" data-pregnancy="date" type="date">
-          </label>
-
-          <label class="field">
-            <span>Calculate at</span>
-            <input id="pregAsOf" data-pregnancy="asOf" type="date">
-          </label>
-
-          <label id="scanWeeksField" class="field" hidden>
-            <span>GA at scan · weeks</span>
-            <input id="scanWeeks" data-pregnancy="weeks"
-              type="number" min="0" max="45" step="1">
-          </label>
-
-          <label id="scanDaysField" class="field" hidden>
-            <span>GA at scan · days</span>
-            <input id="scanDays" data-pregnancy="days"
-              type="number" min="0" max="6" step="1">
-          </label>
-        </div>
-
-        <div id="pregResult"></div>
-      </div>
-    </section>
-  </main>
-
-  <details class="surface settings">
-    <summary>Settings, references and maintenance</summary>
-    <div class="settings-content">
-      <label class="settings-line">
-        <input id="rememberPatient" type="checkbox">
-        Remember patient fields on this browser
-      </label>
-      <div class="footnote">
-        Preferences and formulation selections are saved automatically.
-        Pregnancy fields are saved only when patient retention is enabled.
-      </div>
-      <div class="settings-line">
-        <button type="button" data-action="tests">Run calculation tests</button>
-        <button type="button" data-action="export">Export preferences</button>
-        <button type="button" data-action="reset">Reset preferences</button>
-      </div>
-      <div class="footnote">
-        Local profiles retain supplied formulary settings and are identified
-        in the drug table. Dose equivalents are distinct from dispensable units.
-        No renal or hepatic adjustment is applied automatically.
-      </div>
-      <div class="footnote">
-        References:
-        <a href="https://www.cdc.gov/flu/hcp/antivirals/summary-clinicians.html"
-          target="_blank" rel="noopener noreferrer">CDC influenza antivirals</a>
-        ·
-        <a href="https://cps.ca/en/documents/position/oral-ondansetron"
-          target="_blank" rel="noopener noreferrer">CPS ondansetron</a>
-        ·
-        <a href="https://www.rch.org.au/clinicalguide/guideline_index/Acute_pain_management/"
-          target="_blank" rel="noopener noreferrer">RCH acute pain</a>
-        ·
-        <a href="https://www.medicines.org.uk/emc/"
-          target="_blank" rel="noopener noreferrer">UK product monographs</a>
-      </div>
-    </div>
-  </details>
-
-  <div id="appStatus" class="status" role="status" aria-live="polite"></div>
-  <div id="copyFallback"></div>
-
-  <footer class="footer">
-    <span>Dr. Ray Leung Limited</span>
-    <span>Paediatric Clinical Calculator · 4.0</span>
-  </footer>
+  <main class="panel" id="mainPanel"
+    role="tabpanel" aria-labelledby="tab-drugs"></main>
 </div>
 
 <script>
@@ -767,601 +803,543 @@ textarea.copy-fallback{width:100%;margin-top:10px}
 /* ============================================================
    MAINTENANCE MAP
 
-   A. APP CONFIGURATION
-   B. FORMULATION AND FORMULARY DATA
-   C. GROWTH DATA
-   D. PURE UTILITY FUNCTIONS
-   E. PURE CALCULATION ENGINE
-   F. STORAGE AND STATE
-   G. RENDERING
-   H. EVENTS AND CLIPBOARD
-   I. REGRESSION TESTS
-   J. INITIALISATION
+   1. Configuration and state
+   2. Formulary
+   3. Growth dataset
+   4. Pure utilities
+   5. Calculation engine
+   6. Storage
+   7. Rendering
+   8. Events and clipboard
+   9. Tests and initialisation
 
-   Formulations:
-     strength: mg, mcg or g per mL for liquids, per unit otherwise
-     type: liquid | tablet | capsule | suppository | sachet
-     route: PO | PR | IM
-     unitStep: optional formulation-specific unit increment
-
-   Results:
-     lines: [{ label, low, high, unit, frequency, period }]
-     notes: concise calculation annotations
-     flags: profile eligibility or product-specific issues
-
-   Calculations do not read or mutate the DOM.
+   No patches, global function replacement, or inline handlers.
+   Drug selections are saved by stable drug/form IDs.
    ============================================================ */
 
 
 /* ============================================================
-   A. APP CONFIGURATION
+   1. CONFIGURATION AND STATE
    ============================================================ */
 
-const APP = Object.freeze({
-  version:'4.0',
-  storageKey:'paedClinicalCalculator.v4',
-  minWeight:0.5,
-  maxWeight:150,
-  percentiles:[2,9,25,50,75,91,98],
-  chartColours:[
-    '#94a3b8','#64748b','#38bdf8','#3b82f6',
-    '#22c55e','#f59e0b','#ef4444'
-  ]
-});
+const STORAGE_KEY='paedCalc_clean_original_ui_v1';
+const LEGACY_KEY='paedCalcFull';
+const DARK_KEY='paedCalc_dark';
 
-const DEFAULT_SETTINGS = Object.freeze({
-  theme:'light',
-  pcmForm:'pcm-250-liquid',
-  pcmManual:false,
+const $=id=>document.getElementById(id);
+
+const DEFAULT_CONFIG={
   pcmTarget:15,
+  pcmStep:0.5,
   pcmDaily:60,
-  liquidStep:0.5,
   pcmTabletStep:1,
   tabletStep:1,
-  doseDisplay:'exact',
-  rememberPatient:false,
-  growthRange:216
-});
+  augmentinProfile:'auto',
+  augmentinCustomDaily:45,
+  augmentinCustomFrequency:2
+};
 
-const PROFILE_OPTIONS = Object.freeze({
-  amoxicillin:[
-    ['range','45–90 mg/kg/day TDS'],
-    ['45','45 mg/kg/day TDS'],
-    ['90','90 mg/kg/day TDS']
-  ],
-  augmentin:[
-    ['auto','Formulation-specific'],
-    ['four','4:1 · 20–60 mg/kg/day TDS'],
-    ['45','45 mg/kg/day BD'],
-    ['90','90 mg/kg/day BD'],
-    ['adult500bd','500/125 mg BD'],
-    ['adult500tds','500/125 mg TDS'],
-    ['adult875','875/125 mg BD'],
-    ['custom','Custom amoxicillin dose']
-  ],
-  oseltamivir:[
-    ['treatment','Treatment · BD for 5 days'],
-    ['prophylaxis','Prophylaxis · once daily']
-  ],
-  fexofenadine:[
-    ['rhinitis','Allergic rhinitis'],
-    ['urticaria','Urticaria']
-  ],
-  dexamethasone:[
-    ['0.15','Croup · 0.15 mg/kg'],
-    ['0.3','Croup · 0.3 mg/kg'],
-    ['0.6','Croup · 0.6 mg/kg']
-  ],
-  prednisolone:[
-    ['1','1 mg/kg/day'],
-    ['2','2 mg/kg/day']
-  ],
-  cefuroxime:[
-    ['uk','UK child profile · max 250 mg/dose'],
-    ['local','Local profile · max 500 mg/dose']
-  ],
-  guaifenesin:[
-    ['ir','Immediate-release weight profile'],
-    ['mr','MR · 600 mg BD, age ≥12y']
-  ]
-});
+const AUGMENTIN_PROFILES=[
+  ['auto','Auto: formulation-specific'],
+  ['four','4:1 UK: 20–60 mg/kg/day TDS'],
+  ['standard','Standard: 45 mg/kg/day BD'],
+  ['high','High dose: 90 mg/kg/day BD'],
+  ['adult500bd','Adult: 500/125 mg BD'],
+  ['adult500tds','Adult: 500/125 mg TDS'],
+  ['adult875','Adult: 875/125 mg BD'],
+  ['custom','Custom amoxicillin mg/kg/day']
+];
 
-const DEFAULT_PROFILES = Object.freeze({
-  amoxicillin:'range',
-  augmentin:'auto',
-  oseltamivir:'treatment',
-  fexofenadine:'rhinitis',
-  dexamethasone:'0.3',
-  prednisolone:'1',
-  cefuroxime:'uk',
-  guaifenesin:'ir'
-});
+function freshState(){
+  return {
+    patient:{
+      wt:'',year:'',month:'',day:'',
+      gender:'M',temperature:''
+    },
+    config:{...DEFAULT_CONFIG},
+    forms:{},
+    pcmForm:'pcm-250-liquid',
+    pcmTouched:false,
+    activeTab:'drugs',
+    category:'All',
+    search:'',
+    growthZoom:'all',
+    dateKind:'DOB',
+    scanWeeks:'',
+    scanDays:''
+  };
+}
+
+let state=freshState();
+let saveTimer;
 
 
 /* ============================================================
-   B. FORMULATION AND FORMULARY DATA
+   2. FORMULARY
+
+   c: amount per mL for liquids, amount per unit for solids.
+   t: syr | tab | cap | supp | sachet | special.
+   minMonths/minDays are explicit; notes are not parsed as rules.
    ============================================================ */
 
-function liquid(id,label,strength,extra={}){
-  return {id,label,strength,type:'liquid',route:'PO',...extra};
-}
-function tablet(id,label,strength,extra={}){
-  return {id,label,strength,type:'tablet',route:'PO',...extra};
-}
-function capsule(id,label,strength,extra={}){
-  return {id,label,strength,type:'capsule',route:'PO',...extra};
-}
-function suppository(id,label,strength,extra={}){
-  return {id,label,strength,type:'suppository',route:'PR',...extra};
-}
-function sachet(id,label,strength,extra={}){
-  return {id,label,strength,type:'sachet',route:'PO',...extra};
+function form(id,l,c,t,extra={}){
+  return {id,l,c,t,...extra};
 }
 
-const PCM_FORMS = [
-  liquid('pcm-125-liquid','Liquid 125 mg/5 mL',25),
-  liquid('pcm-250-liquid','Liquid 250 mg/5 mL',50),
-  tablet('pcm-120-chew','Chewable 120 mg',120),
-  tablet('pcm-500-tablet','Tablet 500 mg',500),
-  suppository('pcm-125-supp','Suppository 125 mg',125),
-  suppository('pcm-250-supp','Suppository 250 mg',250)
+const PCM_FORMS=[
+  form('pcm-125-liquid','Syr 125mg/5ml',25,'syr'),
+  form('pcm-250-liquid','Syr 250mg/5ml',50,'syr'),
+  form('pcm-120-chew','Chew Tab 120mg',120,'tab'),
+  form('pcm-500-tablet','Tab 500mg',500,'tab'),
+  form('pcm-125-supp','Supp 125mg',125,'supp'),
+  form('pcm-250-supp','Supp 250mg',250,'supp')
 ];
 
-const DRUGS = [
+const DRUGS=[
   {
-    id:'ibuprofen',category:'Analgesics',name:'Ibuprofen',brand:'Brufen',
-    rule:'weight',perKg:10,maxDose:400,maxDailyKg:40,count:3,
-    frequency:'TDS',minMonths:3,
-    note:'10 mg/kg/dose; max 400 mg/dose, 40 mg/kg/day.',
+    id:'ibuprofen',cat:'Analgesics',name:'Ibuprofen (Brufen)',
+    dose:10,maxD:400,freq:'TDS',minMonths:3,
+    note:'≥3m; Max 40mg/kg/day; avoid if dehydrated',
     forms:[
-      liquid('ibu-100','Liquid 100 mg/5 mL',20),
-      tablet('ibu-200','Tablet 200 mg',200)
+      form('ibu-liquid','Syr 100mg/5ml',20,'syr'),
+      form('ibu-tablet','Tab 200mg',200,'tab')
     ]
   },
   {
-    id:'diclofenac',category:'Analgesics',name:'Diclofenac',brand:'Voltaren',
-    rule:'weight',perKg:1,maxDose:50,maxDailyKg:3,count:3,
-    frequency:'TDS',minMonths:12,
-    note:'1 mg/kg/dose; max 3 mg/kg/day.',
+    id:'diclofenac',cat:'Analgesics',name:'Diclofenac (Voltaren)',
+    dose:1,maxD:50,freq:'TDS',minMonths:12,
+    note:'≥1y; Max 3mg/kg/day',
     forms:[
-      suppository('dic-12','Suppository 12.5 mg',12.5),
-      suppository('dic-25','Suppository 25 mg',25),
-      tablet('dic-tab25','Tablet 25 mg',25)
+      form('dic-supp12','Supp 12.5mg',12.5,'supp'),
+      form('dic-supp25','Supp 25mg',25,'supp'),
+      form('dic-tab25','Tab 25mg',25,'tab')
     ]
   },
   {
-    id:'mefenamic',category:'Analgesics',name:'Mefenamic acid',brand:'Ponstan',
-    rule:'weight',perKg:6.5,maxDose:500,frequency:'TDS',
-    minMonths:6,local:true,
-    note:'Local profile: 6.5 mg/kg/dose.',
-    forms:[capsule('mef-250','Capsule 250 mg',250)]
+    id:'mefenamic',cat:'Analgesics',name:'Mefenamic Acid (Ponstan)',
+    dose:6.5,maxD:500,freq:'TDS',minMonths:6,
+    note:'≥6m; configured local profile',
+    forms:[form('mef-cap250','Cap 250mg',250,'cap')]
   },
   {
-    id:'amoxicillin',category:'Antibiotics',name:'Amoxicillin',
-    rule:'amoxicillin',frequency:'TDS',
-    note:'Amoxicillin component; 45–90 mg/kg/day in 3 doses; max 1 g/dose.',
+    id:'amoxicillin',cat:'Antibiotics',name:'Amoxicillin',
+    rule:'amoxicillin',maxD:1000,freq:'TDS',
+    note:'45–90mg/kg/day ÷ TDS',
     forms:[
-      liquid('amox-250','Liquid 250 mg/5 mL',50),
-      capsule('amox-500','Capsule 500 mg',500)
+      form('amox-liquid','Syr 250mg/5ml',50,'syr'),
+      form('amox-cap500','Cap 500mg',500,'cap')
     ]
   },
   {
-    id:'augmentin',category:'Antibiotics',name:'Co-amoxiclav',brand:'Augmentin',
-    rule:'augmentin',frequency:'BD / TDS',
-    note:'Amoxicillin-based dosing; clavulanate exposure calculated separately.',
+    id:'augmentin',cat:'Antibiotics',name:'Augmentin',
+    rule:'augmentin',freq:'BD/TDS',
+    note:'Dose expressed as amoxicillin; clavulanate exposure shown separately.',
     forms:[
-      liquid('aug-125','125/31.25 mg per 5 mL',25,{clav:6.25}),
-      liquid('aug-400','400/57 mg per 5 mL',80,{clav:11.4}),
-      tablet('aug-500','Tablet 500/125 mg',500,{clav:125}),
-      tablet('aug-250','Tablet 250/125 mg',250,{clav:125}),
-      tablet('aug-875','Tablet 875/125 mg',875,{clav:125}),
-      liquid('aug-600','ES 600/42.9 mg per 5 mL',120,{clav:8.58})
+      form('aug-125','Susp 125/31.25 mg/5 mL',25,'syr',{clav:6.25}),
+      form('aug-400','Susp 400/57 mg/5 mL',80,'syr',{clav:11.4}),
+      form('aug-500','Tab 500/125 mg',500,'tab',{clav:125}),
+      form('aug-250','Tab 250/125 mg',250,'tab',{clav:125}),
+      form('aug-875','Tab 875/125 mg',875,'tab',{clav:125}),
+      form('aug-600','ES susp 600/42.9 mg/5 mL',120,'syr',{clav:8.58})
     ]
   },
   {
-    id:'azithromycin',category:'Antibiotics',name:'Azithromycin',
-    rule:'azithromycin',frequency:'DAILY',minMonths:6,
-    note:'5-day profile: Day 1 10 mg/kg; Days 2–5 5 mg/kg.',
+    id:'azithromycin',cat:'Antibiotics',name:'Azithromycin',
+    rule:'azithromycin',freq:'DAILY',minMonths:6,
+    note:'≥6m; Day 1: 10mg/kg (max 500mg); Days 2–5: 5mg/kg (max 250mg)',
     forms:[
-      liquid('azi-200','Liquid 200 mg/5 mL',40),
-      tablet('azi-250','Tablet 250 mg',250)
+      form('azi-liquid','Syr 200mg/5ml',40,'syr'),
+      form('azi-tab250','Tab 250mg',250,'tab')
     ]
   },
   {
-    id:'clarithromycin',category:'Antibiotics',name:'Clarithromycin',
-    rule:'weight',perKg:7.5,maxDose:500,frequency:'BD',minMonths:6,
-    note:'7.5 mg/kg/dose; max 500 mg.',
+    id:'clarithromycin',cat:'Antibiotics',name:'Clarithromycin',
+    dose:7.5,maxD:500,freq:'BD',minMonths:6,note:'≥6m',
     forms:[
-      liquid('clar-125','Liquid 125 mg/5 mL',25),
-      tablet('clar-250','Tablet 250 mg',250)
+      form('clar-liquid','Syr 125mg/5ml',25,'syr'),
+      form('clar-tab250','Tab 250mg',250,'tab')
     ]
   },
   {
-    id:'cefuroxime',category:'Antibiotics',name:'Cefuroxime axetil',brand:'Zinnat',
-    rule:'cefuroxime',frequency:'BD',minMonths:3,
-    note:'15 mg/kg/dose; upper limit selected by profile.',
+    id:'cefuroxime',cat:'Antibiotics',name:'Cefuroxime (Zinnat)',
+    dose:15,maxD:500,freq:'BD',minMonths:3,
+    note:'≥3m; configured local max 500mg/dose; indication/product limits may differ',
     forms:[
-      liquid('cef-125','Suspension 125 mg/5 mL',25),
-      tablet('cef-250','Tablet 250 mg',250),
-      tablet('cef-500','Tablet 500 mg',500)
+      form('cef-liquid','Syr 125mg/5ml',25,'syr'),
+      form('cef-tab250','Tab 250mg',250,'tab'),
+      form('cef-tab500','Tab 500mg',500,'tab')
     ]
   },
   {
-    id:'cephalexin',category:'Antibiotics',name:'Cephalexin',
-    rule:'weight',perKg:12.5,maxDose:500,frequency:'QID',
-    note:'50 mg/kg/day in 4 doses.',
-    forms:[capsule('ceph-250','Capsule 250 mg',250)]
+    id:'cephalexin',cat:'Antibiotics',name:'Cephalexin',
+    dose:12.5,maxD:500,freq:'QID',note:'25–50mg/kg/day; calculation uses 50mg/kg/day',
+    forms:[form('ceph-cap250','Cap 250mg',250,'cap')]
   },
   {
-    id:'cotrimoxazole',category:'Antibiotics',name:'Co-trimoxazole',brand:'Septrin',
-    rule:'weight',perKg:24,maxDose:960,frequency:'BD',minDays:42,
-    note:'Dose shown as total TMP + SMX; TMP component = total / 6.',
-    forms:[tablet('cot-480','Tablet TMP 80 + SMX 400 mg',480)]
+    id:'cotrimoxazole',cat:'Antibiotics',name:'Co-trimoxazole (Septrin)',
+    dose:24,maxD:960,freq:'BD',minDays:42,
+    note:'≥6w; Dose = total TMP+SMX',
+    forms:[form('cot-tab480','Tab 480mg',480,'tab')]
   },
   {
-    id:'doxycycline',category:'Antibiotics',name:'Doxycycline',
-    rule:'weight',perKg:2,maxDose:100,frequency:'BD',local:true,
-    note:'Local 2 mg/kg/dose profile; indication-specific regimens differ. Age <8y is not a universal exclusion.',
+    id:'doxycycline',cat:'Antibiotics',name:'Doxycycline',
+    dose:2,maxD:100,freq:'BD',
+    note:'Configured 2mg/kg/dose; short-course use <8y is indication-specific',
     forms:[
-      liquid('doxy-25','Suspension 25 mg/5 mL',5),
-      capsule('doxy-100','Capsule 100 mg',100)
+      form('doxy-liquid','Susp 25mg/5ml',5,'syr'),
+      form('doxy-cap100','Cap 100mg',100,'cap')
     ]
   },
   {
-    id:'metronidazole',category:'Antibiotics',name:'Metronidazole',
-    rule:'weight',perKg:7.5,maxDose:400,frequency:'TDS',
-    note:'7.5 mg/kg/dose; indication-specific duration.',
-    forms:[tablet('metro-200','Tablet 200 mg',200)]
+    id:'metronidazole',cat:'Antibiotics',name:'Metronidazole',
+    dose:7.5,maxD:400,freq:'TDS',
+    note:'Anaerobic/protozoal infection; duration per indication',
+    forms:[form('metro-tab200','Tab 200mg',200,'tab')]
   },
   {
-    id:'oseltamivir',category:'Antivirals',name:'Oseltamivir',brand:'Tamiflu',
-    rule:'oseltamivir',frequency:'BD',
-    note:'Term infant <1y: 3 mg/kg/dose. Age ≥1y: weight bands. Not a preterm PMA regimen.',
+    id:'oseltamivir',cat:'Antivirals',name:'Oseltamivir (Tamiflu)',
+    rule:'oseltamivir',freq:'BD × 5 days',
+    note:'Tx: term infant <1y 3mg/kg/dose; ≥1y weight bands. Prophylaxis: same per-dose amount OD.',
     forms:[
-      liquid('osel-6','Suspension 6 mg/mL',6),
-      capsule('osel-30','Capsule 30 mg',30),
-      capsule('osel-45','Capsule 45 mg',45),
-      capsule('osel-75','Capsule 75 mg',75)
+      form('osel-liquid','Susp 30mg/5ml',6,'syr'),
+      form('osel-cap30','Cap 30mg',30,'cap'),
+      form('osel-cap45','Cap 45mg',45,'cap'),
+      form('osel-cap75','Cap 75mg',75,'cap')
     ]
   },
   {
-    id:'baloxavir',category:'Antivirals',name:'Baloxavir',brand:'Xofluza',
-    rule:'baloxavir',frequency:'ONCE',minMonths:144,local:true,
-    note:'Retained ≥12y tablet profile: <80 kg 40 mg; ≥80 kg 80 mg.',
-    forms:[tablet('balo-40','Tablet 40 mg',40)]
+    id:'baloxavir',cat:'Antivirals',name:'Baloxavir (Xofluza)',
+    rule:'baloxavir',freq:'ONCE',minMonths:144,
+    note:'Retained ≥12y tablet profile; <80kg 40mg; ≥80kg 80mg',
+    forms:[form('balo-tab40','Tab 40mg',40,'tab')]
   },
   {
-    id:'acyclovir',category:'Antivirals',name:'Acyclovir',
-    rule:'weight',perKg:20,maxDose:800,frequency:'QID × 5 days',
-    minMonths:24,
-    note:'Varicella oral profile; 20 mg/kg/dose, max 800 mg.',
+    id:'acyclovir',cat:'Antivirals',name:'Acyclovir',
+    dose:20,maxD:800,freq:'QID for 5 days',minMonths:24,
+    note:'Varicella, age ≥2y: 20mg/kg/dose; max 800mg',
     forms:[
-      liquid('acy-200','Suspension 200 mg/5 mL',40),
-      tablet('acy-200tab','Tablet 200 mg',200),
-      tablet('acy-400tab','Tablet 400 mg',400)
+      form('acy-liquid','Susp 200mg/5ml',40,'syr'),
+      form('acy-tab200','Tab 200mg',200,'tab'),
+      form('acy-tab400','Tab 400mg',400,'tab')
     ]
   },
   {
-    id:'valaciclovir',category:'Antivirals',name:'Valaciclovir',
-    rule:'weight',perKg:20,maxDose:1000,frequency:'TDS',
-    minMonths:144,local:true,
-    note:'Retained local profile: 20 mg/kg/dose, max 1 g.',
-    forms:[tablet('val-500','Tablet 500 mg',500)]
+    id:'valaciclovir',cat:'Antivirals',name:'Valaciclovir',
+    dose:20,maxD:1000,freq:'TDS',minMonths:144,
+    note:'≥12y preferred; configured local profile',
+    forms:[form('val-tab500','Tab 500mg',500,'tab')]
   },
   {
-    id:'acetylcysteine',category:'Respiratory',name:'Acetylcysteine',brand:'Fluimucil',
-    rule:'acetylcysteine',frequency:'BD / TDS',minMonths:24,local:true,
-    ageReference:'2–6y: 200 mg BD; >6y: 200 mg TDS; ≥14y: 600 mg daily product.',
-    note:'Retained local mucolytic bands; 600 mg formulation has a separate age threshold.',
+    id:'acetylcysteine',cat:'Respiratory',name:'Acetylcysteine (Fluimucil)',
+    rule:'acetylcysteine',freq:'BD–TDS',minMonths:24,
+    note:'≥2y; configured bands: 2–6y 200mg BD; >6y 200mg TDS; ≥14y 600mg daily product',
+    reference:'2–6y: 200mg BD; >6y: 200mg TDS; ≥14y: 600mg daily product',
     forms:[
-      sachet('nac-100','Granules 100 mg',100),
-      sachet('nac-200','Granules 200 mg',200),
-      tablet('nac-600','Effervescent 600 mg',600,{unitStep:1,minMonths:168})
-    ]
-  },
-  {
-    id:'bromhexine',category:'Respiratory',name:'Bromhexine',
-    rule:'weight',perKg:0.3,maxDose:8,frequency:'TDS',minMonths:24,local:true,
-    note:'Local profile: 0.3 mg/kg/dose.',
-    forms:[
-      liquid('brom-4','Liquid 4 mg/5 mL',0.8),
-      tablet('brom-8','Tablet 8 mg',8)
-    ]
-  },
-  {
-    id:'carbocisteine',category:'Respiratory',name:'Carbocisteine',brand:'Fluifort',
-    rule:'carbocisteine',frequency:'BD–TDS',minMonths:24,local:true,
-    ageReference:'2–4y: 2.5 mL; 5–11y: 5 mL; ≥12y: 10 mL.',
-    note:'Local 450 mg/5 mL volume profile; salt equivalence not inferred.',
-    forms:[liquid('carbo-450','Configured syrup 450 mg/5 mL',90)]
-  },
-  {
-    id:'guaifenesin',category:'Respiratory',name:'Guaifenesin',brand:'Robitussin',
-    rule:'guaifenesin',frequency:'Q4–6H',minMonths:24,local:true,
-    note:'IR: local 5 mg/kg/dose, max 400 mg. MR is a separate ≥12y profile.',
-    forms:[
-      liquid('gua-100','IR liquid 100 mg/5 mL',20,{release:'IR'}),
-      tablet('gua-600','MR tablet 600 mg',600,{
-        release:'MR',unitStep:1,minMonths:144
+      form('nac-s100','Granules 100mg',100,'sachet'),
+      form('nac-s200','Granules 200mg',200,'sachet'),
+      form('nac-tab600','Effervescent 600mg',600,'tab',{
+        minMonths:168,unitStep:1
       })
     ]
   },
   {
-    id:'actifed',category:'Respiratory',name:'Triprolidine / pseudoephedrine',brand:'Actifed',
-    rule:'actifed',frequency:'TDS',minMonths:24,local:true,
-    ageReference:'Syrup: 2–5y 2.5 mL; 6–11y 5 mL; ≥12y 10 mL.',
-    note:'Local product-volume profile. Tablet contains triprolidine 2.5 mg + pseudoephedrine 60 mg.',
+    id:'bromhexine',cat:'Respiratory',name:'Bromhexine',
+    dose:0.3,maxD:8,freq:'TDS',minMonths:24,note:'≥2y; Mucolytic',
     forms:[
-      liquid('act-liquid','Configured combination syrup',null),
-      tablet('act-tab','Tablet 2.5/60 mg',null,{minMonths:72})
+      form('brom-liquid','Syr 4mg/5ml',0.8,'syr'),
+      form('brom-tab8','Tab 8mg',8,'tab')
     ]
   },
   {
-    id:'benadryl',category:'Respiratory',name:'Benadryl Expectorant',
-    rule:'volume',perKg:0.33,maxVolume:15,frequency:'TDS',
-    minMonths:24,local:true,
-    note:'Local volume-only profile: 0.33 mL/kg/dose, max 15 mL; composition not encoded.',
-    forms:[liquid('ben-liquid','Configured combination syrup',null)]
+    id:'carbocisteine',cat:'Respiratory',name:'Carbocisteine (Fluifort)',
+    rule:'carbocisteine',freq:'BD–TDS',minMonths:24,
+    note:'Configured 450mg/5mL product: 2–4y 2.5mL; 5–11y 5mL; ≥12y 10mL',
+    reference:'2–4y: 2.5mL; 5–11y: 5mL; ≥12y: 10mL',
+    forms:[form('carbo-liquid','Syr 450mg/5ml',90,'syr')]
   },
   {
-    id:'levodropropizine',category:'Respiratory',name:'Levodropropizine',brand:'Bronal',
-    rule:'weight',perKg:1,maxDose:60,frequency:'TDS',minMonths:24,local:true,
-    note:'1 mg/kg/dose; max 60 mg.',
-    forms:[liquid('levo-30','Liquid 30 mg/5 mL',6)]
-  },
-  {
-    id:'dextromethorphan',category:'Respiratory',name:'Dextromethorphan',
-    rule:'weight',perKg:0.5,maxDose:30,frequency:'TDS',minMonths:24,local:true,
-    note:'Local profile: 0.5 mg/kg/dose; max 30 mg.',
+    id:'guaifenesin',cat:'Respiratory',name:'Guaifenesin (Robitussin)',
+    rule:'guaifenesin',freq:'Q4–6H',minMonths:24,
+    note:'IR: configured 5mg/kg/dose, max 400mg. MR tablet: ≥12y, 600mg BD.',
     forms:[
-      liquid('dxm-15','Liquid 15 mg/5 mL',3),
-      tablet('dxm-tab15','Tablet 15 mg',15)
+      form('gua-liquid','Syr 100mg/5ml',20,'syr'),
+      form('gua-mr600','Tab 600mg MR',600,'tab',{
+        minMonths:144,unitStep:1
+      })
     ]
   },
   {
-    id:'prednisolone',category:'Respiratory',name:'Prednisolone',
-    rule:'prednisolone',frequency:'DAILY × 3–5 days',
-    note:'Selected 1 or 2 mg/kg/day profile; max 60 mg/day.',
+    id:'actifed',cat:'Respiratory',name:'Actifed (Triprolidine/Pseudo)',
+    rule:'actifed',freq:'TDS',minMonths:24,
+    note:'≥2y; configured combination-product profile',
+    reference:'Syrup: 2–5y 2.5mL; 6–11y 5mL; ≥12y 10mL',
     forms:[
-      liquid('pred-25','Liquid 25 mg/5 mL',5),
-      tablet('pred-5','Tablet 5 mg',5)
+      form('act-liquid','Syrup',null,'special'),
+      form('act-tablet','Tab 2.5/60mg',null,'special',{minMonths:72})
     ]
   },
   {
-    id:'dexamethasone',category:'Respiratory',name:'Dexamethasone',
-    rule:'dexamethasone',frequency:'ONCE',
-    note:'Croup profile: 0.15, 0.3 or 0.6 mg/kg; configured max 12 mg.',
+    id:'benadryl',cat:'Respiratory',name:'Benadryl Expectorant',
+    rule:'volume',dose:0.33,maxD:15,freq:'TDS',minMonths:24,
+    note:'≥2y; configured volume profile 0.33mL/kg; max 15mL/dose',
+    forms:[form('ben-liquid','Syrup',null,'special')]
+  },
+  {
+    id:'levodropropizine',cat:'Respiratory',name:'Levodropropizine (Bronal)',
+    dose:1,maxD:60,freq:'TDS',minMonths:24,
+    note:'≥2y; Antitussive',
+    forms:[form('levod-liquid','Syr 30mg/5ml',6,'syr')]
+  },
+  {
+    id:'dextromethorphan',cat:'Respiratory',name:'Dextromethorphan',
+    dose:0.5,maxD:30,freq:'TDS',minMonths:24,
+    note:'≥2y; Antitussive',
     forms:[
-      tablet('dex-05','Tablet 0.5 mg',0.5),
-      tablet('dex-4','Tablet 4 mg',4)
+      form('dxm-liquid','Syr 15mg/5ml',3,'syr'),
+      form('dxm-tab15','Tab 15mg',15,'tab')
     ]
   },
   {
-    id:'salbutamol',category:'Respiratory',name:'Salbutamol',
-    rule:'weight',perKg:0.15,maxDose:4,frequency:'TDS–QID',
-    minMonths:24,local:true,
-    note:'Oral profile: 0.15 mg/kg/dose, max 4 mg.',
-    forms:[liquid('salb-2','Syrup 2 mg/5 mL',0.4)]
-  },
-  {
-    id:'procaterol',category:'Respiratory',name:'Procaterol',brand:'Meptin',
-    rule:'weight',perKg:1.25,maxDose:50,frequency:'BD',
-    unit:'mcg',minMonths:6,local:true,
-    note:'1.25 mcg/kg/dose; max 50 mcg.',
+    id:'prednisolone',cat:'Respiratory',name:'Prednisolone',
+    dose:1,maxD:60,freq:'DAILY (3–5d)',
+    note:'Configured target 1mg/kg/day; croup/wheeze profiles vary',
     forms:[
-      liquid('proc-25','Syrup 25 mcg/5 mL',5),
-      tablet('proc-tab25','Tablet 25 mcg',25)
+      form('pred-liquid','Oral Liq 25mg/5ml',5,'syr'),
+      form('pred-tab5','Tab 5mg',5,'tab')
     ]
   },
   {
-    id:'montelukast',category:'Respiratory',name:'Montelukast',brand:'Singulair',
-    rule:'age',frequency:'NOCTE',minMonths:24,
+    id:'dexamethasone',cat:'Respiratory',name:'Dexamethasone',
+    dose:0.3,maxD:12,freq:'STAT (single)',
+    note:'Configured croup target 0.3mg/kg; range 0.15–0.6mg/kg',
+    forms:[
+      form('dex-tab05','Tab 0.5mg',0.5,'tab'),
+      form('dex-tab4','Tab 4mg',4,'tab')
+    ]
+  },
+  {
+    id:'salbutamol',cat:'Respiratory',name:'Salbutamol',
+    dose:0.15,maxD:4,freq:'TDS–QID',minMonths:24,
+    note:'≥2y; oral profile',
+    forms:[form('salb-liquid','Syr 2mg/5ml',0.4,'syr')]
+  },
+  {
+    id:'procaterol',cat:'Respiratory',name:'Procaterol (Meptin)',
+    dose:1.25,maxD:50,freq:'BD',minMonths:6,unit:'mcg',
+    note:'≥6m; mcg/kg dose',
+    forms:[
+      form('proc-liquid','Syr 25mcg/5ml',5,'syr'),
+      form('proc-tab25','Tab 25mcg',25,'tab')
+    ]
+  },
+  {
+    id:'montelukast',cat:'Respiratory',name:'Montelukast (Singulair)',
+    rule:'age',freq:'NOCTE',minMonths:24,
     bands:[[72,4],[180,5],[Infinity,10]],
-    ageReference:'2–5y: 4 mg; 6–14y: 5 mg; ≥15y: 10 mg.',
-    note:'Age-based dose; strength independent of selected formulation.',
+    note:'≥2y; 2–5y 4mg; 6–14y 5mg; ≥15y 10mg',
+    reference:'2–5y: 4mg; 6–14y: 5mg; ≥15y: 10mg',
     forms:[
-      tablet('mont-4','Chewable 4 mg',4,{unitStep:1}),
-      tablet('mont-5','Chewable 5 mg',5,{unitStep:1}),
-      tablet('mont-10','Tablet 10 mg',10,{unitStep:1})
+      form('mont-tab4','Chew 4mg',4,'tab',{unitStep:1}),
+      form('mont-tab5','Chew 5mg',5,'tab',{unitStep:1}),
+      form('mont-tab10','Tab 10mg',10,'tab',{unitStep:1})
     ]
   },
   {
-    id:'bilastine',category:'Allergy',name:'Bilastine',brand:'Labixten',
-    rule:'bilastine',frequency:'DAILY',minMonths:72,
-    ageReference:'6–11y and ≥20 kg: 10 mg; ≥12y: 20 mg.',
-    note:'Child profile requires ≥20 kg.',
+    id:'bilastine',cat:'Allergy',name:'Bilastine (Labixten)',
+    rule:'bilastine',freq:'DAILY',minMonths:72,
+    note:'6–11y & ≥20kg: 10mg; ≥12y: 20mg',
+    reference:'6–11y and ≥20kg: 10mg; ≥12y: 20mg',
     forms:[
-      tablet('bila-10','Orodispersible 10 mg',10,{unitStep:1}),
-      tablet('bila-20','Tablet 20 mg',20,{unitStep:1})
+      form('bila-tab10','Orodispersible 10mg',10,'tab',{unitStep:1}),
+      form('bila-tab20','Tab 20mg',20,'tab',{unitStep:1})
     ]
   },
   {
-    id:'chlorpheniramine',category:'Allergy',name:'Chlorpheniramine',brand:'Piriton',
-    rule:'chlorpheniramine',frequency:'TDS',minMonths:12,local:true,
-    note:'Oral 0.1 mg/kg, max 4 mg; IM 0.2 mg/kg, max 10 mg.',
+    id:'chlorpheniramine',cat:'Allergy',name:'Chlorpheniramine (Piriton)',
+    rule:'chlorpheniramine',freq:'TDS',minMonths:12,
+    note:'≥1y; Oral 0.1mg/kg (max 4mg); IM 0.2mg/kg STAT (max 10mg)',
     forms:[
-      liquid('chlor-2','Syrup 2 mg/5 mL',0.4),
-      tablet('chlor-4','Tablet 4 mg',4),
-      liquid('chlor-im','Injection 10 mg/mL · IM',10,{
-        route:'IM',measureStep:0.01
+      form('chlor-liquid','Syr 2mg/5ml',0.4,'syr'),
+      form('chlor-tab4','Tab 4mg',4,'tab'),
+      form('chlor-im','Inj 10mg/ml IM',10,'syr',{
+        route:'IM',stepMl:0.01
       })
     ]
   },
   {
-    id:'cetirizine',category:'Allergy',name:'Cetirizine',
-    rule:'age',frequency:'DAILY',minMonths:24,
+    id:'cetirizine',cat:'Allergy',name:'Cetirizine',
+    rule:'age',freq:'DAILY',minMonths:24,
     bands:[[72,5],[Infinity,10]],
-    ageReference:'2–5y: 2.5–5 mg/day; ≥6y: 10 mg/day.',
-    note:'Configured target uses 5 mg/day for age 2–5y.',
+    note:'≥2y; 2–5y 2.5–5mg; ≥6y 10mg; target uses upper end',
+    reference:'2–5y: 2.5–5mg; ≥6y: 10mg',
     forms:[
-      liquid('ceti-1','Liquid 1 mg/mL',1),
-      tablet('ceti-10','Tablet 10 mg',10)
+      form('ceti-liquid','Syr 5mg/5ml',1,'syr'),
+      form('ceti-tab10','Tab 10mg',10,'tab')
     ]
   },
   {
-    id:'levocetirizine',category:'Allergy',name:'Levocetirizine',brand:'Xyzal',
-    rule:'age',frequency:'DAILY',minMonths:24,local:true,
+    id:'levocetirizine',cat:'Allergy',name:'Levocetirizine (Xyzal)',
+    rule:'age',freq:'DAILY',minMonths:24,
     bands:[[72,1.25],[144,2.5],[Infinity,5]],
-    ageReference:'2–5y: 1.25 mg; 6–11y: 2.5 mg; ≥12y: 5 mg daily.',
-    note:'Retained local age bands; regional product regimens differ.',
+    note:'Configured bands: 2–5y 1.25mg; 6–11y 2.5mg; ≥12y 5mg',
+    reference:'2–5y: 1.25mg; 6–11y: 2.5mg; ≥12y: 5mg',
     forms:[
-      liquid('levoceti-5','Drops 5 mg/mL',5),
-      tablet('levoceti-tab5','Tablet 5 mg',5)
+      form('levoceti-liquid','Oral Drops 5mg/mL',5,'syr'),
+      form('levoceti-tab5','Tab 5mg',5,'tab')
     ]
   },
   {
-    id:'loratadine',category:'Allergy',name:'Loratadine',brand:'Clarityne',
-    rule:'loratadine',frequency:'DAILY',minMonths:24,
-    note:'Weight-based profile: ≤30 kg 5 mg; >30 kg 10 mg.',
+    id:'loratadine',cat:'Allergy',name:'Loratadine (Clarityne)',
+    rule:'loratadine',freq:'DAILY',minMonths:24,
+    note:'≥2y; UK weight-based profile: ≤30kg 5mg; >30kg 10mg',
     forms:[
-      liquid('lora-1','Liquid 1 mg/mL',1),
-      tablet('lora-10','Tablet 10 mg',10)
+      form('lora-liquid','Syr 5mg/5ml',1,'syr'),
+      form('lora-tab10','Tab 10mg',10,'tab')
     ]
   },
   {
-    id:'desloratadine',category:'Allergy',name:'Desloratadine',brand:'Aerius',
-    rule:'age',frequency:'DAILY',minMonths:12,
+    id:'desloratadine',cat:'Allergy',name:'Desloratadine (Aerius)',
+    rule:'age',freq:'DAILY',minMonths:12,
     bands:[[72,1.25],[144,2.5],[Infinity,5]],
-    ageReference:'1–5y: 1.25 mg; 6–11y: 2.5 mg; ≥12y: 5 mg.',
-    note:'Exact 6y and 12y boundaries enter the next band.',
+    note:'≥1y; 1–5y 1.25mg; 6–11y 2.5mg; ≥12y 5mg',
+    reference:'1–5y: 1.25mg; 6–11y: 2.5mg; ≥12y: 5mg',
     forms:[
-      liquid('deslor-05','Liquid 2.5 mg/5 mL',0.5),
-      tablet('deslor-5','Tablet 5 mg',5)
+      form('deslor-liquid','Syr 2.5mg/5ml',0.5,'syr'),
+      form('deslor-tab5','Tab 5mg',5,'tab')
     ]
   },
   {
-    id:'hydroxyzine',category:'Allergy',name:'Hydroxyzine',
-    rule:'hydroxyzine',frequency:'BD–TDS',minMonths:12,
-    note:'0.5 mg/kg/dose; daily limit ≤40 kg: 2 mg/kg; >40 kg: 100 mg. QT risk.',
+    id:'hydroxyzine',cat:'Allergy',name:'Hydroxyzine',
+    rule:'hydroxyzine',freq:'BD–TDS',minMonths:12,maxD:25,
+    note:'≥1y; 0.5mg/kg/dose. Max/day: ≤40kg 2mg/kg; >40kg 100mg. QT risk.',
     forms:[
-      tablet('hydro-10','Tablet 10 mg',10),
-      tablet('hydro-25','Tablet 25 mg',25)
+      form('hydro-tab10','Tab 10mg',10,'tab'),
+      form('hydro-tab25','Tab 25mg',25,'tab')
     ]
   },
   {
-    id:'promethazine',category:'Allergy',name:'Promethazine',
-    rule:'weight',perKg:0.5,maxDose:25,frequency:'BD–TDS',
-    minMonths:24,local:true,
-    note:'Local profile: 0.5 mg/kg/dose; contraindicated <2y.',
+    id:'promethazine',cat:'Allergy',name:'Promethazine',
+    dose:0.5,maxD:25,freq:'BD–TDS',minMonths:24,
+    note:'≥2y; Sedating; also anti-emetic',
     forms:[
-      tablet('prom-10','Tablet 10 mg',10),
-      tablet('prom-25','Tablet 25 mg',25)
+      form('prom-tab10','Tab 10mg',10,'tab'),
+      form('prom-tab25','Tab 25mg',25,'tab')
     ]
   },
   {
-    id:'fexofenadine',category:'Allergy',name:'Fexofenadine',brand:'Telfast',
-    rule:'fexofenadine',frequency:'DAILY',minMonths:24,
-    ageReference:'2–11y: 30 mg BD; ≥12y: rhinitis 120 mg daily, urticaria 180 mg daily.',
-    note:'Dose follows age and indication, not selected tablet strength.',
+    id:'fexofenadine',cat:'Allergy',name:'Fexofenadine (Telfast)',
+    rule:'fexofenadine',freq:'DAILY',minMonths:24,
+    note:'2–11y 30mg BD; ≥12y rhinitis 120mg or urticaria 180mg daily',
+    reference:'2–11y: 30mg BD; ≥12y: rhinitis 120mg / urticaria 180mg daily',
     forms:[
-      liquid('fexo-30','Suspension 30 mg/5 mL',6),
-      tablet('fexo-120','Tablet 120 mg',120),
-      tablet('fexo-180','Tablet 180 mg',180)
+      form('fexo-liquid','Susp 30mg/5ml',6,'syr'),
+      form('fexo-tab120','Tab 120mg',120,'tab'),
+      form('fexo-tab180','Tab 180mg',180,'tab')
     ]
   },
   {
-    id:'hyoscine',category:'GI',name:'Hyoscine butylbromide',brand:'Buscopan',
-    rule:'hyoscine',frequency:'TDS',minMonths:72,local:true,
-    note:'Oral local profile: 0.3 mg/kg/dose, max 20 mg. IM requires a separate product protocol.',
+    id:'hyoscine',cat:'GI',name:'Hyoscine Butylbromide (Buscopan)',
+    rule:'hyoscine',freq:'TDS',minMonths:72,
+    note:'≥6y; configured oral 0.3mg/kg/dose, max 20mg; IM protocol separate',
     forms:[
-      liquid('hyo-1','Syrup 5 mg/5 mL',1),
-      tablet('hyo-10','Tablet 10 mg',10),
-      liquid('hyo-im','Injection 20 mg/mL · IM',20,{
-        route:'IM',measureStep:0.01
+      form('hyo-liquid','Syr 5mg/5ml',1,'syr'),
+      form('hyo-tab10','Tab 10mg',10,'tab'),
+      form('hyo-im','Inj 20mg/ml IM',20,'syr',{
+        route:'IM',stepMl:0.01
       })
     ]
   },
   {
-    id:'dimenhydrinate',category:'GI',name:'Dimenhydrinate',
-    rule:'weight',perKg:1.25,maxDose:50,frequency:'TDS',
-    minMonths:24,local:true,
-    note:'Local profile: 1.25 mg/kg/dose, max 50 mg.',
+    id:'dimenhydrinate',cat:'GI',name:'Dimenhydrinate',
+    dose:1.25,maxD:50,freq:'TDS',minMonths:24,
+    note:'≥2y; anti-emetic',
     forms:[
-      liquid('dimen-15','Syrup 15 mg/5 mL',3),
-      tablet('dimen-50','Tablet 50 mg',50),
-      suppository('dimen-supp50','Suppository 50 mg',50)
+      form('dimen-liquid','Syr 15mg/5ml',3,'syr'),
+      form('dimen-tab50','Tab 50mg',50,'tab'),
+      form('dimen-supp50','Supp 50mg',50,'supp')
     ]
   },
   {
-    id:'ondansetron',category:'GI',name:'Ondansetron',brand:'Zofran',
-    rule:'ondansetron',frequency:'ONCE',minMonths:6,minWeight:8,
-    note:'Gastroenteritis single oral dose: 8–15 kg 2 mg; >15–30 kg 4 mg; >30 kg 8 mg.',
+    id:'ondansetron',cat:'GI',name:'Ondansetron (Zofran)',
+    rule:'ondansetron',freq:'ONCE',minMonths:6,
+    note:'≥6m; gastroenteritis single dose: 8–15kg 2mg; >15–30kg 4mg; >30kg 8mg',
     forms:[
-      tablet('ond-4','Tablet 4 mg',4),
-      tablet('ond-8','Tablet 8 mg',8)
+      form('ond-tab4','Tab 4mg',4,'tab'),
+      form('ond-tab8','Tab 8mg',8,'tab')
     ]
   },
   {
-    id:'famotidine',category:'GI',name:'Famotidine',
-    rule:'weight',perKg:0.5,maxDose:20,frequency:'BD',
-    minMonths:12,
-    note:'0.5 mg/kg/dose; max 20 mg.',
+    id:'famotidine',cat:'GI',name:'Famotidine',
+    dose:0.5,maxD:20,freq:'BD',minMonths:12,
+    note:'≥1y; H2 blocker; 1mg/kg/day',
     forms:[
-      tablet('famo-20','Tablet 20 mg',20),
-      tablet('famo-40','Tablet 40 mg',40)
+      form('famo-tab20','Tab 20mg',20,'tab'),
+      form('famo-tab40','Tab 40mg',40,'tab')
     ]
   },
   {
-    id:'diosmectite',category:'GI',name:'Diosmectite',brand:'Smecta',
-    rule:'diosmectite',frequency:'Divided doses',local:true,
-    minMonths:24,
-    ageReference:'Retained daily bands: <1y 1 sachet; 1–<2y 1–2; ≥2y 2–3.',
-    note:'Daily total, not per-dose amount. Some current labels exclude age <2y.',
-    unit:'g',
-    forms:[sachet('smec-3','Sachet 3 g',3)]
+    id:'smecta',cat:'GI',name:'Smecta (Diosmectite)',
+    rule:'smecta',freq:'Divided doses',
+    note:'Configured daily bands: <1y 1 sachet; 1–<2y 1–2; ≥2y 2–3. Some labels exclude <2y.',
+    reference:'Daily total: <1y 1 sachet; 1–<2y 1–2; ≥2y 2–3',
+    forms:[form('smec-s3','Sachet 3g',3,'sachet')]
   },
   {
-    id:'racecadotril',category:'GI',name:'Racecadotril',brand:'Hidrasec',
-    rule:'racecadotril',frequency:'TDS',minMonths:3,
-    note:'<9 kg 10 mg; 9–13 kg 20 mg; >13–27 kg 30 mg; >27 kg 60 mg. Max 7 days.',
+    id:'racecadotril',cat:'GI',name:'Racecadotril (Hidrasec)',
+    rule:'racecadotril',freq:'TDS',minMonths:3,
+    note:'≥3m; <9kg 10mg; 9–13kg 20mg; >13–27kg 30mg; >27kg 60mg; max 7 days',
     forms:[
-      sachet('race-10','Infant sachet 10 mg',10),
-      sachet('race-30','Child sachet 30 mg',30),
-      capsule('race-100','Capsule 100 mg',100)
+      form('race-s10','Infant 10mg sachet',10,'sachet'),
+      form('race-s30','Children 30mg sachet',30,'sachet'),
+      form('race-cap100','Cap 100mg',100,'cap')
     ]
   },
   {
-    id:'domperidone',category:'GI',name:'Domperidone',
-    rule:'fixed',fixedDose:10,maxDose:10,frequency:'TDS before meals',
-    minMonths:144,minWeight:35,
-    note:'EU/UK ≥12y and ≥35 kg profile: 10 mg TDS; max 30 mg/day. QT risk.',
-    forms:[tablet('dom-10','Tablet 10 mg',10)]
+    id:'domperidone',cat:'GI',name:'Domperidone',
+    rule:'domperidone',freq:'TDS before meals',minMonths:144,minWeight:35,
+    note:'EU/UK ≥12y & ≥35kg: 10mg TDS; max 30mg/day. QT/cardiac risk.',
+    forms:[form('dom-tab10','Tab 10mg',10,'tab')]
   },
   {
-    id:'dimeticone',category:'GI',name:'Dimeticone',
-    rule:'weight',perKg:1,maxDose:80,frequency:'QDS before feeds',local:true,
-    note:'Retained local profile: 1 mg/kg/dose, max 80 mg.',
-    forms:[liquid('dime-20','Drops 20 mg/mL',20)]
+    id:'dimeticone',cat:'GI',name:'Dimeticone Drops',
+    dose:1,maxD:80,freq:'QDS (before feeds)',
+    note:'Configured local colic/flatulence profile',
+    forms:[form('dime-liquid','Drops 20mg/mL',20,'syr')]
   },
   {
-    id:'lactulose',category:'GI',name:'Lactulose',brand:'Duphalac',
-    rule:'lactulose',frequency:'Daily total',local:true,
-    ageReference:'Daily volume: <1y 2.5 mL; 1–4y 5 mL; 5–9y 10 mL; ≥10y 15 mL.',
-    note:'Daily total; may be given once or in 2 divided doses.',
-    unit:'g',
-    forms:[liquid('lact-10','Liquid 10 g/15 mL',10/15)]
+    id:'lactulose',cat:'GI',name:'Lactulose (Duphalac)',
+    rule:'lactulose',freq:'Daily total',
+    note:'Daily total: <1y 2.5mL; 1–4y 5mL; 5–9y 10mL; ≥10y 15mL',
+    reference:'Daily total: <1y 2.5mL; 1–4y 5mL; 5–9y 10mL; ≥10y 15mL',
+    forms:[form('lact-liquid','Syr 10g/15ml',10/15,'syr')]
   },
   {
-    id:'macrogol',category:'GI',name:'Macrogol 4000',brand:'Forlax',
-    rule:'macrogol',frequency:'DAILY',minMonths:96,
-    note:'10 g product profile: age ≥8y; 1–2 sachets/day.',
-    unit:'g',
-    forms:[sachet('macro-10','Sachet 10 g',10)]
+    id:'macrogol',cat:'GI',name:'Macrogol (Forlax)',
+    rule:'macrogol',freq:'DAILY',minMonths:96,
+    note:'10g macrogol 4000 product profile: ≥8y, 1–2 sachets/day',
+    reference:'10g product: age ≥8y, 1–2 sachets daily',
+    forms:[form('macro-s10','Sachet 10g',10,'sachet')]
   }
 ];
 
-const DRUG_BY_ID = new Map(DRUGS.map(drug=>[drug.id,drug]));
+const DRUG_MAP=new Map(DRUGS.map(drug=>[drug.id,drug]));
+const CATEGORIES=['All',...new Set(DRUGS.map(drug=>drug.cat))];
 
 
 /* ============================================================
-   C. GROWTH DATA
+   3. GROWTH DATASET
 
-   Supplied dataset, unchanged sex-specific values.
-   Row layout: [ageMonths, femaleValues, maleValues].
-   The unused pooled-sex column has been removed.
+   Supplied sex-specific values retained.
+   Columns: ageMonths, female percentile values, male values.
    ============================================================ */
 
-const GROWTH_ROWS = [
+const GROWTH_PCTS=[2,9,25,50,75,91,98];
+const CHART_COLOURS=[
+  '#94a3b8','#64748b','#38bdf8','#2563eb',
+  '#22c55e','#f59e0b','#ef4444'
+];
+
+const GROWTH_ROWS=[
 [0,[2.47,2.65,2.84,3.04,3.25,3.47,3.70],[2.56,2.74,2.94,3.15,3.37,3.60,3.85]],
 [1,[3.25,3.49,3.74,4.01,4.28,4.58,4.89],[3.48,3.73,3.99,4.28,4.58,4.90,5.25]],
 [2,[4.07,4.37,4.68,5.01,5.36,5.73,6.12],[4.45,4.77,5.11,5.48,5.87,6.29,6.73]],
@@ -1420,76 +1398,56 @@ const GROWTH_ROWS = [
 
 
 /* ============================================================
-   D. PURE UTILITY FUNCTIONS
+   4. PURE UTILITIES
    ============================================================ */
 
-const $ = id=>document.getElementById(id);
-
-function escapeHTML(value){
+function esc(value){
   return String(value??'').replace(/[&<>"']/g,char=>({
     '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
   }[char]));
 }
 
-function fmt(value,places=3){
+function num(value){
   return Number.isFinite(value)
-    ? Number(value.toFixed(places)).toString()
-    : '—';
+    ? Number(value.toFixed(3)).toString():'—';
 }
 
 function range(low,high,unit=''){
-  if(!Number.isFinite(low)||!Number.isFinite(high)) return '—';
-  const text=Math.abs(low-high)<1e-8
-    ? fmt(low)
-    : fmt(low)+'–'+fmt(high);
-  return text+(unit?' '+unit:'');
+  const suffix=unit?' '+unit:'';
+  return Math.abs(low-high)<1e-8
+    ? num(low)+suffix:num(low)+'–'+num(high)+suffix;
 }
 
-function near(a,b,tolerance=1e-7){
-  return Math.abs(a-b)<=tolerance;
+function note(text){
+  return '<div class="calc-note">'+esc(text)+'</div>';
 }
 
-function validWeight(value){
-  const number=Number(value);
-  return Number.isFinite(number)&&
-    number>=APP.minWeight&&number<=APP.maxWeight
-      ? number : null;
+function warning(text){
+  return '<div class="warn-line">'+esc(text)+'</div>';
 }
 
-function strictDate(year,month,day){
-  const values=[year,month,day].map(String);
-  if(!values.every(value=>/^\d+$/.test(value))) return null;
+function validDate(year,month,day){
+  if(![year,month,day].every(value=>/^\d+$/.test(String(value)))){
+    return null;
+  }
 
-  const [y,m,d]=values.map(Number);
+  const y=Number(year),m=Number(month),d=Number(day);
   if(y<1900||y>2200||m<1||m>12||d<1||d>31) return null;
 
-  const result=new Date(y,m-1,d);
-  return result.getFullYear()===y&&
-    result.getMonth()===m-1&&result.getDate()===d
-      ? result : null;
+  const date=new Date(y,m-1,d);
+  return date.getFullYear()===y&&
+    date.getMonth()===m-1&&date.getDate()===d
+      ? date:null;
 }
 
-function parseISO(value){
-  const match=String(value).match(/^(\d{4})-(\d{2})-(\d{2})$/);
-  return match?strictDate(match[1],match[2],match[3]):null;
-}
-
-function isoDate(date){
-  return [
-    date.getFullYear(),
-    String(date.getMonth()+1).padStart(2,'0'),
-    String(date.getDate()).padStart(2,'0')
-  ].join('-');
-}
-
-function dayNumber(date){
+function calendarDay(date){
   return Date.UTC(
     date.getFullYear(),date.getMonth(),date.getDate()
   )/86400000;
 }
 
 function daysBetween(a,b){
-  return dayNumber(b)-dayNumber(a);
+  return calendarDay(b)-calendarDay(a);
 }
 
 function addDays(date,days){
@@ -1504,7 +1462,28 @@ function dateText(date){
   }):'—';
 }
 
-function ageFromDOB(dob,today=new Date()){
+function parseDOB(text){
+  const value=text.trim().replace(/\//g,'-');
+  const months={
+    JAN:1,FEB:2,MAR:3,APR:4,MAY:5,JUN:6,
+    JUL:7,AUG:8,SEP:9,OCT:10,NOV:11,DEC:12
+  };
+
+  let match=value.match(/^(\d{1,2})[-\s]?([A-Z]{3})[-\s]?(\d{4})$/i);
+  if(match){
+    return validDate(
+      match[3],months[match[2].toUpperCase()],match[1]
+    );
+  }
+
+  match=value.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/);
+  if(match) return validDate(match[1],match[2],match[3]);
+
+  match=value.match(/^(\d{1,2})-(\d{1,2})-(\d{4})$/);
+  return match?validDate(match[3],match[2],match[1]):null;
+}
+
+function ageAt(dob,today=new Date()){
   if(!dob||daysBetween(dob,today)<0) return null;
 
   let months=(today.getFullYear()-dob.getFullYear())*12+
@@ -1512,645 +1491,673 @@ function ageFromDOB(dob,today=new Date()){
 
   if(today.getDate()<dob.getDate()) months--;
 
-  const completedMonths=Math.max(0,months);
-  const days=daysBetween(dob,today);
+  return {
+    months:Math.max(0,months),
+    days:daysBetween(dob,today)
+  };
+}
+
+function ageText(age){
+  if(!age) return '—';
+  if(age.days<31) return age.days+'d';
+  return Math.floor(age.months/12)+'y '+age.months%12+'m';
+}
+
+function patientContext(){
+  const raw=Number(state.patient.wt);
+  const wt=Number.isFinite(raw)&&raw>=0.5&&raw<=150?raw:0;
+  const date=validDate(
+    state.patient.year,state.patient.month,state.patient.day
+  );
 
   return {
-    months:completedMonths,
-    days,
-    fractionalMonths:days/30.4375,
-    text:days<31
-      ? days+' days'
-      : Math.floor(completedMonths/12)+'y '+completedMonths%12+'m'
+    wt,date,
+    age:state.dateKind==='DOB'?ageAt(date):null,
+    gender:state.patient.gender
   };
 }
 
-function parsePastedDOB(text){
-  const value=text.trim().replace(/\//g,'-');
-  const names={
-    JAN:1,FEB:2,MAR:3,APR:4,MAY:5,JUN:6,
-    JUL:7,AUG:8,SEP:9,OCT:10,NOV:11,DEC:12
-  };
-
-  let match=value.match(/^(\d{1,2})[-\s]?([A-Z]{3})[-\s]?(\d{4})$/i);
-  if(match){
-    return strictDate(match[3],names[match[2].toUpperCase()],match[1]);
-  }
-
-  match=value.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/);
-  if(match) return strictDate(match[1],match[2],match[3]);
-
-  match=value.match(/^(\d{1,2})-(\d{1,2})-(\d{4})$/);
-  return match?strictDate(match[3],match[2],match[1]):null;
-}
-
-function nearestStep(target,minimum,maximum,step){
+function nearestInRange(target,minimum,maximum,step){
   if(![target,minimum,maximum,step].every(Number.isFinite)||
      target<=0||step<=0||maximum<minimum) return null;
 
   const first=Math.max(1,Math.ceil((minimum-1e-9)/step));
   const last=Math.floor((maximum+1e-9)/step);
+
   if(last<first) return null;
 
-  const units=Math.max(first,Math.min(last,Math.round(target/step)));
-  return Number((units*step).toFixed(9));
+  return Number((
+    Math.max(first,Math.min(last,Math.round(target/step)))*step
+  ).toFixed(9));
 }
 
-function unitName(type,plural=false){
-  const name={
-    tablet:'tablet',
-    capsule:'capsule',
-    suppository:'suppository',
-    sachet:'sachet',
-    liquid:'mL'
+function unitLabel(amount,type){
+  if(type==='syr') return num(amount)+' mL';
+  const noun={
+    tab:'tablet',cap:'capsule',supp:'suppository',sachet:'sachet'
   }[type]||'unit';
 
-  return type==='liquid'?name:name+(plural?'s':'');
+  return num(amount)+' '+noun+(Math.abs(amount-1)<1e-8?'':'s');
 }
 
-function amountEquivalent(line,form,settings){
-  if(line.volumeOnly){
-    return {text:range(line.low,line.high,'mL'),dispensable:true};
-  }
+function equivalentText(formulation,target){
+  const amount=target/formulation.c;
+  return formulation.t==='syr'
+    ? num(amount)+' mL calculated'
+    : unitLabel(amount,formulation.t)+' equivalent';
+}
 
-  if(!(form.strength>0)){
-    return {text:'Product composition not encoded',dispensable:false};
-  }
+function ageBand(bands,months){
+  return bands.find(([upper])=>months<upper)?.[1]??null;
+}
 
-  const low=line.low/form.strength;
-  const high=line.high/form.strength;
+function emptyResult(freq='—'){
+  return {dose:'—',vol:'—',freq,notes:[],flags:[]};
+}
 
-  if(form.type==='liquid'){
-    return {
-      text:range(low,high,'mL'),
-      dispensable:true,
-      calculated:true
-    };
-  }
-
-  const step=form.unitStep??(
-    form.type==='tablet'?settings.tabletStep:1
-  );
-
-  const exactLow=near(low/step,Math.round(low/step));
-  const exactHigh=near(high/step,Math.round(high/step));
-  const single=near(low,high);
-  const suffix=unitName(form.type,!single||!near(low,1));
-
-  if(single&&exactLow){
-    return {text:fmt(low)+' '+suffix,dispensable:true};
-  }
-
-  if(!single&&settings.doseDisplay==='practical'){
-    const first=Math.ceil((low-1e-9)/step)*step;
-    const last=Math.floor((high+1e-9)/step)*step;
-
-    if(last>=first&&first>0){
-      return {
-        text:range(first,last,unitName(form.type,true)),
-        dispensable:false,
-        note:'Discrete units only; corresponding dose '+
-          range(first*form.strength,last*form.strength,line.unit)+'.'
-      };
-    }
-  }
-
-  return {
-    text:range(low,high,suffix)+' equivalent'+(single?'':'s'),
-    dispensable:false,
-    note:exactLow&&exactHigh&&!single
-      ? 'Range endpoints fit; intermediate doses are discrete.'
-      : 'No matching whole/selected unit.'
-  };
+function directResult(dose,vol,freq,notes=[],flags=[]){
+  return {dose,vol,freq,notes,flags};
 }
 
 
 /* ============================================================
-   E. PURE CALCULATION ENGINE
+   5. CALCULATION ENGINE
    ============================================================ */
 
-function makeLine(low,frequency,extra={}){
-  return {
-    label:'',
-    low,
-    high:low,
-    unit:'mg',
-    frequency,
-    period:'dose',
-    ...extra
-  };
-}
+function packDose(drug,formulation,target,config,options={}){
+  const frequency=options.freq||drug.freq;
+  const unit=options.unit||drug.unit||'mg';
 
-function profileFlags(drug,form,patient){
-  const flags=[];
-  const age=patient.age;
+  const maximum=Number.isFinite(options.max)
+    ? options.max
+    : Number.isFinite(drug.maxD)?drug.maxD:Infinity;
 
-  if(drug.minWeight&&patient.weight&&patient.weight<drug.minWeight){
-    flags.push('Below profile weight: '+drug.minWeight+' kg');
+  const limited=Math.min(target,maximum);
+  if(!Number.isFinite(limited)||limited<=0){
+    return emptyResult(frequency);
   }
 
-  if(age){
-    const minimumMonths=Math.max(
-      drug.minMonths||0,form.minMonths||0
+  const fixed=options.fixed===true;
+  const minimum=fixed?limited:limited*.85;
+  const upper=fixed?limited:Math.min(limited*1.15,maximum);
+
+  const step=formulation.t==='syr'
+    ? formulation.stepMl||(limited/formulation.c<1?.1:.5)
+    : formulation.unitStep||(
+        formulation.t==='tab'?config.tabletStep:1
+      );
+
+  const amount=formulation.c>0
+    ? nearestInRange(
+        limited/formulation.c,
+        minimum/formulation.c,
+        upper/formulation.c,
+        step
+      )
+    : null;
+
+  const notes=[...(options.notes||[])];
+
+  if(target>maximum){
+    notes.push('Per-dose limit: '+num(maximum)+' '+unit+'.');
+  }
+
+  if(amount===null){
+    notes.push(
+      formulation.t==='syr'
+        ? 'Calculated volume; no matching measuring step.'
+        : 'Calculated equivalent; no matching whole/selected unit.'
     );
 
-    if(minimumMonths&&age.months<minimumMonths){
-      flags.push('Below profile age: '+fmt(minimumMonths/12)+' years');
-    }
-    if(drug.minDays&&age.days<drug.minDays){
-      flags.push('Below profile age: '+drug.minDays+' days');
-    }
+    return directResult(
+      num(limited)+' '+unit,
+      formulation.c>0?equivalentText(formulation,limited):'—',
+      frequency,notes
+    );
   }
 
-  if(drug.id==='bilastine'&&age&&age.months<144&&patient.weight<20){
-    flags.push('Child profile requires ≥20 kg');
+  const actual=Number((amount*formulation.c).toFixed(9));
+
+  if(Math.abs(actual-limited)>1e-7){
+    notes.push('Calculated target: '+num(limited)+' '+unit+'.');
   }
 
-  return flags;
-}
-
-function ageBandDose(bands,months){
-  return bands.find(([upper])=>months<upper)?.[1]??null;
-}
-
-function cappedWeightLine(drug,patient,perKg,maxDose,frequency){
-  const target=perKg*patient.weight;
-  const limit=Number.isFinite(maxDose)?maxDose:Infinity;
-  return {
-    line:makeLine(Math.min(target,limit),frequency,{
-      unit:drug.unit||'mg'
-    }),
-    capped:target>limit
-  };
-}
-
-function augmentinCalculation(form,patient,profile,custom){
-  const weight=patient.weight;
-  let selected=profile;
-  let autoNote='';
-
-  if(selected==='auto'){
-    if(form.id==='aug-125') selected='four';
-    else if(form.id==='aug-600') selected='90';
-    else if(form.id==='aug-400') selected='45';
-    else if(weight>=40&&form.id==='aug-875') selected='adult875';
-    else if(weight>=40&&form.id==='aug-500') selected='adult500tds';
-    else{
-      selected='custom';
-      autoNote='Tablet formulation: custom amoxicillin target applied.';
-    }
-  }
-
-  let low,high,count,cap,label,expectedClav=null;
-  const flags=[];
-  const notes=[];
-
-  if(selected==='four'){
-    count=3;
-    low=20*weight/count;
-    high=60*weight/count;
-    cap=weight>=40?500:800;
-    label='4:1 · 20–60 mg/kg/day';
-    if(form.id!=='aug-125'&&form.id!=='aug-500'){
-      flags.push('Selected product ratio differs from the 4:1 profile');
-    }
-  }else if(selected==='45'||selected==='90'){
-    count=2;
-    low=high=Number(selected)*weight/count;
-    cap=selected==='45'?875:2000;
-    label=selected+' mg/kg/day';
-    if(selected==='90'&&form.id!=='aug-600'){
-      flags.push('High-dose profile: selected product is not 600/42.9');
-    }
-  }else if(selected==='adult500bd'||selected==='adult500tds'){
-    count=selected==='adult500bd'?2:3;
-    low=high=500;
-    cap=500;
-    expectedClav=125;
-    label='500/125 mg '+(count===2?'BD':'TDS');
-  }else if(selected==='adult875'){
-    count=2;
-    low=high=875;
-    cap=875;
-    expectedClav=125;
-    label='875/125 mg BD';
-  }else{
-    count=custom.count;
-    low=high=custom.daily*weight/count;
-    cap=custom.maxDose;
-    label='Custom '+fmt(custom.daily)+' mg/kg/day';
-  }
-
-  const capped=high>cap;
-  low=Math.min(low,cap);
-  high=Math.min(high,cap);
-
-  const clavLow=low/form.strength*form.clav;
-  const clavHigh=high/form.strength*form.clav;
-
-  notes.push(label+'; amoxicillin '+range(
-    low*count/weight,high*count/weight,'mg/kg/day'
-  )+'.');
-
-  notes.push(
-    'Clavulanate '+range(clavLow,clavHigh,'mg/dose')+
-    ' · '+range(
-      clavLow*count/weight,clavHigh*count/weight,'mg/kg/day'
-    )+'.'
+  return directResult(
+    num(actual)+' '+unit,
+    unitLabel(amount,formulation.t),
+    frequency,notes
   );
+}
 
-  if(expectedClav!==null&&!near(clavLow,expectedClav,0.1)){
-    flags.push('Selected product does not reproduce clavulanate 125 mg/dose');
+function calculateAmoxicillin(drug,formulation,patient){
+  const low=Math.min(45*patient.wt/3,1000);
+  const high=Math.min(90*patient.wt/3,1000);
+
+  const notes=['45–90 mg/kg/day; per-dose limit 1000 mg.'];
+  let amount;
+
+  if(formulation.t==='syr'){
+    amount=range(low/formulation.c,high/formulation.c,'mL calculated');
+  }else{
+    const first=Math.ceil(low/formulation.c-1e-9);
+    const last=Math.floor(high/formulation.c+1e-9);
+
+    if(first>=1&&last>=first){
+      amount=range(first,last,'whole capsules');
+      notes.push(
+        'Whole-capsule doses: '+
+        range(first*formulation.c,last*formulation.c,'mg')+'.'
+      );
+    }else{
+      amount=range(
+        low/formulation.c,high/formulation.c,'capsule equivalents'
+      );
+      notes.push('No whole capsule in this range.');
+    }
   }
 
-  if(capped) notes.push('Amoxicillin cap: '+fmt(cap)+' mg/dose.');
-  if(autoNote) notes.push(autoNote);
+  return directResult(range(low,high,'mg'),amount,'TDS',notes);
+}
+
+function augmentinPlan(formulation,wt,config){
+  let profile=config.augmentinProfile;
+
+  if(profile==='auto'){
+    if(formulation.id==='aug-600') profile='high';
+    else if(formulation.id==='aug-125') profile='four';
+    else if(formulation.id==='aug-400') profile='standard';
+    else if(formulation.id==='aug-875'){
+      profile=wt>=40?'adult875':'standard';
+    }else if(formulation.id==='aug-500'){
+      profile=wt>=40?'adult500tds':'four';
+    }else{
+      profile='custom';
+    }
+  }
+
+  if(profile==='four'){
+    return {
+      low:20*wt/3,high:60*wt/3,count:3,
+      label:'UK 4:1 profile: 20–60 mg/kg/day',
+      max:wt>=40?500:800
+    };
+  }
+
+  if(profile==='standard'){
+    return {
+      low:45*wt/2,high:45*wt/2,count:2,
+      label:'45 mg/kg/day',max:875
+    };
+  }
+
+  if(profile==='high'){
+    return {
+      low:90*wt/2,high:90*wt/2,count:2,
+      label:'90 mg/kg/day; 14:1 formulation preferred',max:2000
+    };
+  }
+
+  if(profile==='adult500bd'||profile==='adult500tds'){
+    return {
+      low:500,high:500,
+      count:profile==='adult500bd'?2:3,
+      label:'Adult 500/125 mg regimen',clavPerDose:125,max:500
+    };
+  }
+
+  if(profile==='adult875'){
+    return {
+      low:875,high:875,count:2,
+      label:'Adult 875/125 mg regimen',clavPerDose:125,max:875
+    };
+  }
 
   return {
-    lines:[makeLine(low,count===2?'BD':'TDS',{
-      high,label:'Amoxicillin'
-    })],
-    notes,flags
+    low:config.augmentinCustomDaily*wt/config.augmentinCustomFrequency,
+    high:config.augmentinCustomDaily*wt/config.augmentinCustomFrequency,
+    count:config.augmentinCustomFrequency,
+    label:'Custom: '+num(config.augmentinCustomDaily)+' mg/kg/day',
+    max:Infinity
   };
 }
 
-function calculateDrug(drug,form,patient,profiles,custom){
-  const result={
-    lines:[],
-    notes:[],
-    flags:profileFlags(drug,form,patient),
-    reference:null
-  };
+function calculateAugmentin(formulation,patient,config){
+  const plan=augmentinPlan(formulation,patient.wt,config);
+  const low=Math.min(plan.low,plan.max);
+  const high=Math.min(plan.high,plan.max);
+  const amountLow=low/formulation.c;
+  const amountHigh=high/formulation.c;
+  const clavLow=amountLow*formulation.clav;
+  const clavHigh=amountHigh*formulation.clav;
 
-  if(!patient.weight) return result;
+  const notes=[
+    plan.label+'; actual amoxicillin '+range(
+      low*plan.count/patient.wt,
+      high*plan.count/patient.wt,
+      'mg/kg/day'
+    )+'.',
+    'Clavulanate: '+range(clavLow,clavHigh,'mg/dose')+
+      '; '+range(
+        clavLow*plan.count/patient.wt,
+        clavHigh*plan.count/patient.wt,
+        'mg/kg/day'
+      )+'.'
+  ];
 
-  const weight=patient.weight;
+  const flags=[];
+
+  if(plan.high>plan.max){
+    notes.push('Amoxicillin limit: '+num(plan.max)+' mg/dose.');
+  }
+
+  if(plan.clavPerDose&&Math.abs(clavLow-plan.clavPerDose)>.1){
+    flags.push('Selected product does not reproduce clavulanate 125mg/dose.');
+  }
+
+  if(formulation.id==='aug-250'&&config.augmentinProfile==='auto'){
+    notes.push('250/125 tablet uses the custom mg/kg/day setting.');
+  }
+
+  if(formulation.t==='tab'){
+    notes.push('Tablet values are calculated equivalents.');
+  }
+
+  return directResult(
+    range(low,high,'mg amoxicillin'),
+    range(
+      amountLow,amountHigh,
+      formulation.t==='syr'?'mL':'tablet equivalents'
+    ),
+    plan.count===2?'BD':'TDS',
+    notes,flags
+  );
+}
+
+function calculateDrug(drug,formulation,patient,config){
+  if(!patient.wt) return emptyResult(drug.freq);
+
+  const wt=patient.wt;
   const age=patient.age?.months??null;
-  const frequency=drug.frequency;
-  const unit=drug.unit||'mg';
 
-  const needsAge=[
-    'age','bilastine','fexofenadine','acetylcysteine',
-    'carbocisteine','actifed','lactulose','diosmectite'
-  ].includes(drug.rule);
-
-  if(needsAge&&age===null){
-    result.reference=drug.ageReference||'Age required for this profile.';
-    return result;
+  if(drug.reference&&age===null){
+    return directResult(drug.reference,'Age not entered',drug.freq);
   }
 
   switch(drug.rule){
-    case 'weight':{
-      let maximum=drug.maxDose;
-      if(drug.maxDailyKg&&drug.count){
-        maximum=Math.min(maximum,drug.maxDailyKg*weight/drug.count);
-      }
+    case 'amoxicillin':
+      return calculateAmoxicillin(drug,formulation,patient);
 
-      const calculated=cappedWeightLine(
-        drug,patient,drug.perKg,maximum,frequency
-      );
-
-      result.lines.push(calculated.line);
-      if(calculated.capped){
-        result.notes.push('Limit applied: '+fmt(maximum)+' '+unit+'/dose.');
-      }
-
-      if(drug.id==='cotrimoxazole'){
-        result.notes.push('TMP component: '+fmt(calculated.line.low/6)+' mg/dose.');
-      }
-      break;
-    }
-
-    case 'fixed':
-      result.lines.push(makeLine(drug.fixedDose,frequency,{unit}));
-      break;
-
-    case 'amoxicillin':{
-      const profile=profiles.amoxicillin;
-      const lowDaily=profile==='range'?45:Number(profile);
-      const highDaily=profile==='range'?90:Number(profile);
-      const rawLow=lowDaily*weight/3;
-      const rawHigh=highDaily*weight/3;
-
-      result.lines.push(makeLine(Math.min(rawLow,1000),'TDS',{
-        high:Math.min(rawHigh,1000)
-      }));
-
-      if(rawHigh>1000) result.notes.push('Limit: 1 g/dose.');
-      break;
-    }
-
-    case 'augmentin':{
-      const calculated=augmentinCalculation(
-        form,patient,profiles.augmentin,custom
-      );
-      result.lines=calculated.lines;
-      result.notes=calculated.notes;
-      result.flags.push(...calculated.flags);
-      break;
-    }
-
-    case 'azithromycin':
-      result.lines.push(
-        makeLine(Math.min(10*weight,500),'DAILY',{
-          label:'Day 1'
-        }),
-        makeLine(Math.min(5*weight,250),'DAILY',{
-          label:'Days 2–5'
-        })
-      );
-      break;
-
-    case 'cefuroxime':{
-      const maximum=profiles.cefuroxime==='local'?500:250;
-      result.lines.push(makeLine(Math.min(15*weight,maximum),'BD'));
-      result.notes.push('Selected limit: '+maximum+' mg/dose.');
-      if(profiles.cefuroxime==='local'){
-        result.notes.push('Local higher-limit profile.');
-      }
-      break;
-    }
+    case 'augmentin':
+      return calculateAugmentin(formulation,patient,config);
 
     case 'oseltamivir':{
-      const infant=age!==null&&age<12;
-      const dose=infant?3*weight:
-        weight<=15?30:weight<=23?45:weight<=40?60:75;
+      const target=age!==null&&age<12
+        ? 3*wt
+        : wt<=15?30:wt<=23?45:wt<=40?60:75;
 
-      const prophylaxis=profiles.oseltamivir==='prophylaxis';
-
-      result.lines.push(makeLine(
-        dose,prophylaxis?'DAILY':'BD × 5 days'
-      ));
-
-      if(age===null){
-        result.notes.push('Age ≥1y weight-band profile displayed.');
-      }
-      if(infant){
-        result.notes.push('Term-infant 3 mg/kg profile.');
-        if(prophylaxis&&age<3){
-          result.flags.push('Prophylaxis <3 months: exceptional-use profile');
-        }
-      }
-      if(prophylaxis){
-        result.notes.push('Same per-dose amount; prophylaxis duration is not assigned.');
-      }
-      break;
+      return packDose(drug,formulation,target,config,{
+        fixed:true,freq:'BD for 5 days',max:75,
+        notes:age===null
+          ? ['Age ≥1y band displayed; term infants <1y use 3mg/kg/dose.']
+          : age<12
+            ? ['Term-infant profile; not a preterm PMA regimen.']
+            : []
+      });
     }
 
     case 'baloxavir':
-      result.lines.push(makeLine(weight<80?40:80,'ONCE'));
-      break;
+      return packDose(drug,formulation,wt<80?40:80,config,{
+        fixed:true,freq:'ONCE'
+      });
 
     case 'age':
-      result.lines.push(makeLine(ageBandDose(drug.bands,age),frequency));
-      break;
+      return packDose(
+        drug,formulation,ageBand(drug.bands,age),config,{fixed:true}
+      );
 
     case 'bilastine':
-      result.lines.push(makeLine(age<144?10:20,'DAILY'));
-      break;
+      return packDose(drug,formulation,age<144?10:20,config,{fixed:true});
 
     case 'loratadine':
-      result.lines.push(makeLine(weight<=30?5:10,'DAILY'));
-      break;
+      return packDose(drug,formulation,wt<=30?5:10,config,{fixed:true});
 
-    case 'fexofenadine':{
-      const child=age<144;
-      const dose=child?30:profiles.fexofenadine==='urticaria'?180:120;
-      result.lines.push(makeLine(dose,child?'BD':'DAILY'));
-      break;
-    }
+    case 'fexofenadine':
+      if(age<144){
+        return packDose(drug,formulation,30,config,{
+          fixed:true,freq:'BD'
+        });
+      }
+      return packDose(
+        drug,formulation,formulation.c===180?180:120,config,{
+          fixed:true,freq:'DAILY',
+          notes:[
+            formulation.c===180
+              ? 'Urticaria profile.'
+              : 'Rhinitis profile; urticaria: 180mg/day.'
+          ]
+        }
+      );
 
     case 'chlorpheniramine':{
-      const injection=form.route==='IM';
-      result.lines.push(makeLine(
-        Math.min(weight*(injection?0.2:0.1),injection?10:4),
-        injection?'STAT IM':'TDS'
-      ));
-      break;
-    }
-
-    case 'hydroxyzine':{
-      const dailyMaximum=weight<=40?2*weight:100;
-      const maximum=Math.min(25,dailyMaximum/3);
-      result.lines.push(makeLine(Math.min(0.5*weight,maximum),'BD–TDS'));
-      result.notes.push(
-        'Daily maximum '+fmt(dailyMaximum)+' mg; TDS ceiling applied.'
+      const injection=formulation.route==='IM';
+      return packDose(
+        drug,formulation,wt*(injection?.2:.1),config,{
+          max:injection?10:4,
+          freq:injection?'STAT IM':'TDS'
+        }
       );
-      break;
     }
 
     case 'racecadotril':
-      result.lines.push(makeLine(
-        weight<9?10:weight<=13?20:weight<=27?30:60,'TDS'
-      ));
-      break;
+      return packDose(
+        drug,formulation,
+        wt<9?10:wt<=13?20:wt<=27?30:60,
+        config,{fixed:true}
+      );
 
     case 'ondansetron':
-      if(weight<8){
-        result.reference='Configured weight-band profile starts at 8 kg.';
-      }else{
-        result.lines.push(makeLine(weight<=15?2:weight<=30?4:8,'ONCE'));
-      }
-      break;
-
-    case 'prednisolone':
-      result.lines.push(makeLine(
-        Math.min(Number(profiles.prednisolone)*weight,60),frequency
-      ));
-      break;
-
-    case 'dexamethasone':
-      result.lines.push(makeLine(
-        Math.min(Number(profiles.dexamethasone)*weight,12),'ONCE'
-      ));
-      break;
+      return packDose(
+        drug,formulation,
+        wt<8?Math.min(.15*wt,8):wt<=15?2:wt<=30?4:8,
+        config,{
+          fixed:true,freq:'ONCE',
+          notes:wt<8
+            ? ['Below 8kg: weight-based alternative 0.15mg/kg; age eligibility still applies.']
+            : []
+        }
+      );
 
     case 'acetylcysteine':
-      if(form.id==='nac-600'){
-        result.lines.push(makeLine(600,'DAILY'));
-      }else{
-        result.lines.push(makeLine(200,age<=72?'BD':'TDS'));
-      }
-      break;
+      return packDose(
+        drug,formulation,
+        formulation.c===600?600:age<24?100:200,
+        config,{
+          fixed:true,
+          freq:formulation.c===600?'DAILY':age<=72?'BD':'TDS'
+        }
+      );
 
     case 'carbocisteine':{
       const volume=age<60?2.5:age<144?5:10;
-      result.lines.push(makeLine(volume*form.strength,frequency));
-      break;
-    }
-
-    case 'guaifenesin':{
-      const mr=profiles.guaifenesin==='mr';
-
-      if(mr){
-        result.lines.push(makeLine(600,'BD'));
-        if(age!==null&&age<144){
-          result.flags.push('MR profile starts at 12y');
-        }
-        if(form.release!=='MR'){
-          result.flags.push('MR regimen with an IR formulation selected');
-        }
-      }else{
-        result.lines.push(makeLine(Math.min(5*weight,400),'Q4–6H'));
-        if(form.release==='MR'){
-          result.flags.push('IR regimen with an MR formulation selected');
-        }
-      }
-      break;
+      return directResult(
+        num(volume*formulation.c)+' mg',
+        num(volume)+' mL',drug.freq,
+        ['Configured 450mg/5mL product; salt/product equivalence not inferred.']
+      );
     }
 
     case 'actifed':{
-      if(form.type==='tablet'){
-        const amount=age>=144?1:0.5;
-        result.reference=
-          fmt(amount)+' tablet'+(amount===1?'':'s')+
-          ' per dose = triprolidine '+fmt(amount*2.5)+
-          ' mg + pseudoephedrine '+fmt(amount*60)+' mg · TDS';
-      }else{
-        const volume=age<72?2.5:age<144?5:10;
-        result.lines.push(makeLine(volume,'TDS',{
-          unit:'mL',volumeOnly:true
-        }));
+      if(formulation.id==='act-tablet'){
+        const amount=age>=144?1:.5;
+        return directResult(
+          num(amount*2.5)+' mg triprolidine + '+
+          num(amount*60)+' mg pseudoephedrine',
+          unitLabel(amount,'tab'),'TDS'
+        );
       }
-      break;
+
+      return directResult(
+        'Combination product',
+        num(age<72?2.5:age<144?5:10)+' mL','TDS',
+        ['Configured syrup volume profile.']
+      );
     }
-
-    case 'volume':
-      result.lines.push(makeLine(
-        Math.min(drug.perKg*weight,drug.maxVolume),frequency,{
-          unit:'mL',volumeOnly:true
-        }
-      ));
-      break;
-
-    case 'hyoscine':
-      if(form.route==='IM'){
-        result.reference='IM protocol not configured; oral dosing is not reused.';
-      }else{
-        result.lines.push(makeLine(Math.min(0.3*weight,20),'TDS'));
-      }
-      break;
 
     case 'lactulose':{
       const volume=age<12?2.5:age<60?5:age<120?10:15;
-      result.lines.push(makeLine(volume*form.strength,'Daily total',{
-        unit:'g',period:'day'
-      }));
-      result.notes.push(
-        fmt(volume)+' mL/day; if divided BD: '+fmt(volume/2)+' mL/dose.'
+      return directResult(
+        num(volume*10/15)+' g/day',
+        num(volume)+' mL/day',
+        'Daily total; once or divided BD',
+        ['If divided BD: '+num(volume/2)+' mL per dose.']
       );
-      break;
     }
 
-    case 'diosmectite':{
+    case 'smecta':{
       const low=age<12?1:age<24?1:2;
       const high=age<12?1:age<24?2:3;
-      result.lines.push(makeLine(low*3,'Divided doses',{
-        high:high*3,unit:'g',period:'day'
-      }));
-      break;
+      return directResult(
+        range(low*3,high*3,'g/day'),
+        range(low,high,'sachets/day'),
+        'Divided doses',[],
+        age<24?['Age <2y excluded by some current product labels.']:[]
+      );
     }
 
     case 'macrogol':
-      result.lines.push(makeLine(10,'DAILY',{
-        high:20,unit:'g',period:'day'
-      }));
-      break;
+      return directResult(
+        '10–20 g/day','1–2 sachets/day','DAILY',[],
+        age!==null&&age<96
+          ? ['This 10g product profile starts at 8y.']:[]
+      );
+
+    case 'domperidone':
+      return packDose(drug,formulation,10,config,{
+        fixed:true,max:10,freq:'TDS before meals'
+      });
+
+    case 'azithromycin':{
+      const day1=packDose(drug,formulation,10*wt,config,{max:500});
+      const later=packDose(drug,formulation,5*wt,config,{max:250});
+
+      return {
+        dose:'Day 1: '+esc(day1.dose)+
+          '<br>Days 2–5: '+esc(later.dose),
+        vol:'Day 1: '+esc(day1.vol)+
+          '<br>Days 2–5: '+esc(later.vol),
+        freq:'DAILY',
+        notes:[...new Set([...day1.notes,...later.notes])],
+        flags:[],
+        html:true
+      };
+    }
+
+    case 'volume':{
+      const target=Math.min(drug.dose*wt,drug.maxD);
+      const rounded=nearestInRange(
+        target,target*.85,Math.min(target*1.15,drug.maxD),.5
+      );
+      return directResult(
+        'Volume-based profile',
+        num(rounded??target)+' mL',drug.freq
+      );
+    }
+
+    case 'guaifenesin':
+      if(formulation.id==='gua-mr600'){
+        return packDose(drug,formulation,600,config,{
+          fixed:true,max:600,freq:'BD',
+          notes:['MR product: whole tablets only.']
+        });
+      }
+      return packDose(drug,formulation,5*wt,config,{max:400});
+
+    case 'hydroxyzine':{
+      const dailyMaximum=wt<=40?2*wt:100;
+      return packDose(drug,formulation,.5*wt,config,{
+        max:Math.min(25,dailyMaximum/3),
+        notes:[
+          'Daily maximum '+num(dailyMaximum)+' mg; up to TDS allowed.'
+        ]
+      });
+    }
+
+    case 'hyoscine':
+      if(formulation.route==='IM'){
+        return directResult(
+          'IM protocol not configured','—','STAT IM',[],
+          ['Oral weight-based dosing is not reused for injection.']
+        );
+      }
+      return packDose(drug,formulation,.3*wt,config,{max:20});
 
     default:
-      result.reference='Calculation rule not configured.';
+      return packDose(drug,formulation,drug.dose*wt,config);
   }
-
-  return result;
 }
 
-function calculatePCM(patient,settings){
-  const form=PCM_FORMS.find(item=>item.id===settings.pcmForm)||PCM_FORMS[0];
+function eligibilityFlags(drug,formulation,patient){
+  const flags=[];
+  const minimum=Math.max(
+    drug.minMonths||0,formulation.minMonths||0
+  );
 
-  if(!patient.weight) return {form,empty:true};
+  if(patient.age){
+    if(minimum&&patient.age.months<minimum){
+      flags.push('Below configured age threshold.');
+    }
+    if(drug.minDays&&patient.age.days<drug.minDays){
+      flags.push('Below configured age threshold.');
+    }
+  }
 
+  if(drug.minWeight&&patient.wt&&patient.wt<drug.minWeight){
+    flags.push('Below configured weight threshold.');
+  }
+
+  if(drug.id==='bilastine'&&patient.age&&
+     patient.age.months<144&&patient.wt&&patient.wt<20){
+    flags.push('Child profile requires ≥20kg.');
+  }
+
+  return [...new Set(flags)];
+}
+
+function selectedForm(drug,patient){
+  const manual=state.forms[drug.id];
+  const saved=drug.forms.find(item=>item.id===manual);
+  if(saved) return saved;
+
+  if(drug.id==='augmentin'){
+    const wanted=patient.wt>=40&&patient.age?.months>=144
+      ? 'aug-875':'aug-400';
+    return drug.forms.find(item=>item.id===wanted);
+  }
+
+  if(drug.id==='montelukast'&&patient.age){
+    const dose=ageBand(drug.bands,patient.age.months);
+    return drug.forms.find(item=>item.c===dose)||drug.forms[0];
+  }
+
+  if(drug.id==='bilastine'&&patient.age){
+    return drug.forms.find(item=>
+      item.c===(patient.age.months<144?10:20)
+    );
+  }
+
+  if(drug.id==='racecadotril'&&patient.wt){
+    return drug.forms.find(item=>item.c===(patient.wt<=13?10:30));
+  }
+
+  return drug.forms.find(item=>
+    item.t==='syr'&&!item.route
+  )||drug.forms[0];
+}
+
+function pcmFormFor(patient){
+  if(!state.pcmTouched&&patient.wt){
+    return PCM_FORMS.find(item=>
+      item.id===(patient.wt>=25?'pcm-250-liquid':'pcm-125-liquid')
+    );
+  }
+  return PCM_FORMS.find(item=>item.id===state.pcmForm)||PCM_FORMS[0];
+}
+
+function calculatePCM(patient,config,formulation){
+  if(!patient.wt) return null;
+
+  /*
+   * Standard profiles below do not cover gestation/PMA-specific
+   * neonatal prescribing.
+   */
   if(patient.age&&patient.age.days<28){
     return {
-      form,
-      reference:'Neonatal dosing requires a separate gestation/PMA profile.',
+      form:formulation,
+      neonatal:true,
       copyable:false
     };
   }
 
-  const weight=patient.weight;
-  const rectal=form.route==='PR';
-  const dailyRate=rectal?60:settings.pcmDaily;
-  const dailyMaximum=Math.min(dailyRate*weight,4000);
+  const wt=patient.wt;
+  const rectal=formulation.t==='supp';
+  const dailyRate=rectal?60:config.pcmDaily;
+  const dailyMaximum=Math.min(dailyRate*wt,4000);
 
-  const minimum=Math.min((rectal?15:10)*weight,1000);
-  const maximum=Math.min((rectal?20:15)*weight,1000,dailyMaximum);
-  const target=Math.min((rectal?15:settings.pcmTarget)*weight,maximum);
+  const low=Math.min((rectal?15:10)*wt,1000);
+  const high=Math.min((rectal?20:15)*wt,1000,dailyMaximum);
+  const target=Math.min(
+    (rectal?15:config.pcmTarget)*wt,high
+  );
 
-  const step=form.type==='liquid'
-    ? settings.liquidStep
-    : form.type==='tablet'?settings.pcmTabletStep:1;
+  const step=formulation.t==='syr'
+    ? config.pcmStep
+    : formulation.t==='tab'?config.pcmTabletStep:1;
 
-  const amount=nearestStep(
-    target/form.strength,
-    minimum/form.strength,
-    maximum/form.strength,
+  const amount=nearestInRange(
+    target/formulation.c,
+    low/formulation.c,
+    high/formulation.c,
     step
   );
 
-  const dose=amount===null?target:amount*form.strength;
+  const dose=amount===null?target:amount*formulation.c;
   const interval=rectal?6:4;
-  const countLimit=rectal||dailyRate===60?4:5;
+  const doseLimit=rectal||dailyRate===60?4:5;
   const maximumDoses=Math.min(
-    countLimit,
+    doseLimit,
     Math.floor(24/interval),
     Math.floor((dailyMaximum+1e-8)/dose)
   );
 
   return {
-    form,weight,rectal,dailyRate,dailyMaximum,
-    minimum,maximum,target,amount,dose,interval,maximumDoses,
+    form:formulation,wt,rectal,low,high,target,amount,dose,
+    dailyRate,dailyMaximum,interval,maximumDoses,
     copyable:amount!==null,
     amountText:amount===null
-      ? fmt(dose)+' mg calculated'
-      : fmt(amount)+' '+unitName(form.type,!near(amount,1)),
+      ? num(dose)+' mg calculated'
+      : unitLabel(amount,formulation.t),
     frequency:rectal?'Q6H PRN':'Q4–6H PRN'
   };
 }
 
-function interpolateGrowth(months,sex){
-  if(!Number.isFinite(months)||months<0||months>216) return null;
-  const column=sex==='F'?1:2;
+function interpolateGrowth(months,gender){
+  if(months===null||!Number.isFinite(months)||months<0||months>216){
+    return null;
+  }
+
+  const column=gender==='F'?1:2;
 
   for(let index=0;index<GROWTH_ROWS.length-1;index++){
-    const a=GROWTH_ROWS[index];
-    const b=GROWTH_ROWS[index+1];
+    const a=GROWTH_ROWS[index],b=GROWTH_ROWS[index+1];
 
     if(months>=a[0]&&months<=b[0]){
       const fraction=(months-a[0])/(b[0]-a[0]);
-      return a[column].map(
-        (value,j)=>value+fraction*(b[column][j]-value)
+      return a[column].map((value,j)=>
+        value+fraction*(b[column][j]-value)
       );
     }
   }
-
-  return months===216?GROWTH_ROWS.at(-1)[column]:null;
+  return null;
 }
 
-function estimatePercentile(weight,months,sex){
-  const values=interpolateGrowth(months,sex);
-  if(!values||!weight) return null;
-  if(weight<values[0]) return '<2';
-  if(weight>values.at(-1)) return '>98';
+function estimatePercentile(wt,months,gender){
+  const values=interpolateGrowth(months,gender);
+  if(!values||!wt) return null;
+  if(wt<values[0]) return '<2';
+  if(wt>values[values.length-1]) return '>98';
 
   for(let index=0;index<values.length;index++){
-    if(near(weight,values[index])) return APP.percentiles[index];
-    if(index<values.length-1&&weight<values[index+1]){
-      const fraction=(weight-values[index])/
+    if(Math.abs(wt-values[index])<1e-8){
+      return GROWTH_PCTS[index];
+    }
+
+    if(index<values.length-1&&wt<values[index+1]){
+      const fraction=(wt-values[index])/
         (values[index+1]-values[index]);
 
       return Number((
-        APP.percentiles[index]+fraction*(
-          APP.percentiles[index+1]-APP.percentiles[index]
+        GROWTH_PCTS[index]+fraction*(
+          GROWTH_PCTS[index+1]-GROWTH_PCTS[index]
         )
       ).toFixed(1));
     }
@@ -2158,1284 +2165,1253 @@ function estimatePercentile(weight,months,sex){
   return null;
 }
 
-function pregnancyCalculation(input){
-  const date=parseISO(input.date);
-  const asOf=parseISO(input.asOf);
-  if(!date||!asOf) return {empty:true};
-
-  let lmp;
-
-  if(input.kind==='LMP'){
-    lmp=date;
-  }else if(input.kind==='EDD'){
-    lmp=addDays(date,-280);
-  }else{
-    const weeks=Number(input.weeks);
-    const days=input.days===''?0:Number(input.days);
-
-    if(input.weeks===''||
-       !Number.isInteger(weeks)||weeks<0||weeks>45||
-       !Number.isInteger(days)||days<0||days>6){
-      return {error:'Scan GA: enter 0–45 whole weeks and 0–6 days.'};
-    }
-
-    lmp=addDays(date,-(weeks*7+days));
-  }
-
-  const edd=addDays(lmp,280);
-  const ga=daysBetween(lmp,asOf);
-
-  return {
-    lmp,edd,asOf,ga,
-    gaText:ga<0?'Before estimated LMP':
-      Math.floor(ga/7)+'w '+ga%7+'d',
-    trimester:ga<0?'—':ga<98?'1st trimester':
-      ga<196?'2nd trimester':'3rd trimester',
-    daysToEDD:daysBetween(asOf,edd),
-    conception:addDays(lmp,14)
-  };
-}
-
 
 /* ============================================================
-   F. STORAGE AND STATE
+   6. STORAGE
+
+   New schema uses stable IDs.
+   Legacy array-index selections are migrated once.
+   Patient/date data remain browser-local, as in the supplied app.
    ============================================================ */
 
-function newPatient(){
-  return {
-    weight:'',year:'',month:'',day:'',
-    sex:'M',temperature:''
+function validateConfig(candidate={}){
+  const config={...DEFAULT_CONFIG};
+  const allowed={
+    pcmTarget:[10,12.5,15],
+    pcmStep:[.1,.5],
+    pcmDaily:[60,75],
+    pcmTabletStep:[.5,1],
+    tabletStep:[.5,1],
+    augmentinCustomFrequency:[2,3]
   };
+
+  Object.entries(allowed).forEach(([key,values])=>{
+    const value=Number(candidate[key]);
+    if(values.includes(value)) config[key]=value;
+  });
+
+  if(AUGMENTIN_PROFILES.some(
+    ([value])=>value===candidate.augmentinProfile
+  )){
+    config.augmentinProfile=candidate.augmentinProfile;
+  }
+
+  const daily=Number(candidate.augmentinCustomDaily);
+  if(Number.isFinite(daily)&&daily>=1&&daily<=200){
+    config.augmentinCustomDaily=daily;
+  }
+
+  return config;
 }
 
-function newPregnancy(){
-  return {
-    kind:'LMP',date:'',asOf:isoDate(new Date()),
-    weeks:'',days:''
-  };
+function validateSaved(saved){
+  const clean=freshState();
+
+  if(saved.patient){
+    Object.keys(clean.patient).forEach(key=>{
+      const value=saved.patient[key];
+      if(typeof value==='string'||typeof value==='number'){
+        clean.patient[key]=String(value).slice(0,30);
+      }
+    });
+  }
+
+  if(!['M','F'].includes(clean.patient.gender)){
+    clean.patient.gender='M';
+  }
+
+  clean.config=validateConfig(saved.config);
+
+  DRUGS.forEach(drug=>{
+    const id=saved.forms?.[drug.id];
+    if(drug.forms.some(item=>item.id===id)){
+      clean.forms[drug.id]=id;
+    }
+  });
+
+  if(PCM_FORMS.some(item=>item.id===saved.pcmForm)){
+    clean.pcmForm=saved.pcmForm;
+  }
+  clean.pcmTouched=saved.pcmTouched===true;
+
+  if(['drugs','growth','pregwheel'].includes(saved.activeTab)){
+    clean.activeTab=saved.activeTab;
+  }
+  if(CATEGORIES.includes(saved.category)){
+    clean.category=saved.category;
+  }
+  if(typeof saved.search==='string'){
+    clean.search=saved.search.slice(0,300);
+  }
+
+  clean.growthZoom=saved.growthZoom==='toddler'?'toddler':'all';
+
+  if(['DOB','LMP','EDD','SCAN'].includes(saved.dateKind)){
+    clean.dateKind=saved.dateKind;
+  }
+
+  clean.scanWeeks=String(saved.scanWeeks??'').slice(0,4);
+  clean.scanDays=String(saved.scanDays??'').slice(0,4);
+
+  return clean;
 }
 
-function initialState(){
-  return {
-    settings:{...DEFAULT_SETTINGS},
-    patient:newPatient(),
-    pregnancy:newPregnancy(),
-    profiles:{...DEFAULT_PROFILES},
+function migrateLegacy(saved){
+  const legacySettings=saved.v3||saved.v2||{};
+  const migrated={
+    patient:{
+      wt:saved.wt??'',
+      year:saved.dy??'',
+      month:saved.dm??'',
+      day:saved.dd??'',
+      gender:saved.g??'M',
+      temperature:saved.tf??''
+    },
+    config:legacySettings.config||legacySettings,
     forms:{},
-    augmentinCustom:{daily:45,count:2,maxDose:1000},
-    ui:{tab:'drugs',search:'',category:'All'}
+    pcmForm:PCM_FORMS[saved.pcmIdx]?.id,
+    pcmTouched:legacySettings.pcmTouched??(saved.pcmIdx!==undefined),
+    activeTab:legacySettings.activeTab,
+    category:legacySettings.selectedCat,
+    search:legacySettings.drugSearch,
+    growthZoom:legacySettings.growthZoom,
+    dateKind:legacySettings.pregnancyDateKind,
+    scanWeeks:legacySettings.scanGAWeeks,
+    scanDays:legacySettings.scanGADays
   };
+
+  const touched=Array.isArray(legacySettings.touched)
+    ? new Set(legacySettings.touched):null;
+
+  DRUGS.forEach((drug,index)=>{
+    const key='drug_'+index;
+    const selected=saved.fs?.[key];
+
+    if(touched&&!touched.has(key)) return;
+    if(Number.isInteger(selected)&&drug.forms[selected]){
+      migrated.forms[drug.id]=drug.forms[selected].id;
+    }
+  });
+
+  return validateSaved(migrated);
 }
 
 function loadState(){
-  const loaded=initialState();
-
   try{
-    const saved=JSON.parse(localStorage.getItem(APP.storageKey));
-    if(!saved||saved.schema!==4) return loaded;
-
-    const settings=saved.settings||{};
-    const allowed={
-      theme:['light','dark'],
-      pcmForm:PCM_FORMS.map(form=>form.id),
-      pcmTarget:[10,12.5,15],
-      pcmDaily:[60,75],
-      liquidStep:[0.1,0.5],
-      pcmTabletStep:[1,0.5],
-      tabletStep:[1,0.5],
-      doseDisplay:['exact','practical'],
-      growthRange:[36,216]
-    };
-
-    Object.entries(allowed).forEach(([key,values])=>{
-      if(values.includes(settings[key])){
-        loaded.settings[key]=settings[key];
-      }
-    });
-
-    loaded.settings.pcmManual=settings.pcmManual===true;
-    loaded.settings.rememberPatient=settings.rememberPatient===true;
-
-    DRUGS.forEach(drug=>{
-      const stored=saved.forms?.[drug.id];
-      if(drug.forms.some(form=>form.id===stored)){
-        loaded.forms[drug.id]=stored;
-      }
-    });
-
-    Object.entries(PROFILE_OPTIONS).forEach(([key,options])=>{
-      const stored=saved.profiles?.[key];
-      if(options.some(([value])=>value===stored)){
-        loaded.profiles[key]=stored;
-      }
-    });
-
-    const custom=saved.augmentinCustom||{};
-
-    if(Number.isFinite(custom.daily)&&custom.daily>0&&custom.daily<=200){
-      loaded.augmentinCustom.daily=custom.daily;
-    }
-    if([2,3].includes(custom.count)){
-      loaded.augmentinCustom.count=custom.count;
-    }
-    if(Number.isFinite(custom.maxDose)&&custom.maxDose>0&&custom.maxDose<=2000){
-      loaded.augmentinCustom.maxDose=custom.maxDose;
+    const current=JSON.parse(localStorage.getItem(STORAGE_KEY));
+    if(current?.schema===1){
+      state=validateSaved(current);
+      return;
     }
 
-    if(loaded.settings.rememberPatient){
-      Object.keys(loaded.patient).forEach(key=>{
-        if(typeof saved.patient?.[key]==='string'){
-          loaded.patient[key]=saved.patient[key].slice(0,30);
-        }
-      });
-
-      if(!['M','F'].includes(loaded.patient.sex)){
-        loaded.patient.sex='M';
-      }
-
-      const pregnancy=saved.pregnancy;
-      if(pregnancy){
-        ['date','asOf','weeks','days'].forEach(key=>{
-          if(typeof pregnancy[key]==='string'){
-            loaded.pregnancy[key]=pregnancy[key].slice(0,20);
-          }
-        });
-
-        if(['LMP','EDD','SCAN'].includes(pregnancy.kind)){
-          loaded.pregnancy.kind=pregnancy.kind;
-        }
-      }
-    }
+    const legacy=JSON.parse(localStorage.getItem(LEGACY_KEY));
+    if(legacy) state=migrateLegacy(legacy);
   }catch(error){
-    /* Storage may be unavailable or contain an older schema. */
+    /* Malformed or unavailable storage does not block the calculator. */
   }
-
-  return loaded;
 }
-
-let state=loadState();
 
 function saveState(){
-  const payload={
-    schema:4,
-    settings:state.settings,
-    forms:state.forms,
-    profiles:state.profiles,
-    augmentinCustom:state.augmentinCustom
-  };
-
-  if(state.settings.rememberPatient){
-    payload.patient=state.patient;
-    payload.pregnancy=state.pregnancy;
-  }
-
   try{
-    localStorage.setItem(APP.storageKey,JSON.stringify(payload));
-  }catch(error){
-    setStatus('Browser storage unavailable; current session remains usable.');
-  }
+    localStorage.setItem(STORAGE_KEY,JSON.stringify({
+      schema:1,...state
+    }));
+  }catch(error){}
 }
 
-function patientContext(today=new Date()){
-  const dob=strictDate(
-    state.patient.year,state.patient.month,state.patient.day
-  );
-  return {
-    weight:validWeight(state.patient.weight),
-    dob,
-    age:ageFromDOB(dob,today),
-    sex:state.patient.sex
-  };
-}
-
-function selectedForm(drug,patient){
-  const manual=state.forms[drug.id];
-  if(manual){
-    const matched=drug.forms.find(form=>form.id===manual);
-    if(matched) return matched;
-  }
-
-  if(drug.id==='augmentin'){
-    const id=patient.weight>=40&&patient.age?.months>=144
-      ? 'aug-875':'aug-400';
-    return drug.forms.find(form=>form.id===id);
-  }
-
-  if(drug.rule==='age'&&patient.age){
-    const dose=ageBandDose(drug.bands,patient.age.months);
-    const exact=drug.forms.find(form=>form.strength===dose);
-    if(exact) return exact;
-  }
-
-  if(drug.id==='bilastine'&&patient.age){
-    return drug.forms.find(form=>
-      form.strength===(patient.age.months<144?10:20)
-    );
-  }
-
-  if(drug.id==='racecadotril'){
-    return drug.forms.find(form=>
-      form.strength===(patient.weight<=13?10:30)
-    );
-  }
-
-  const oralLiquid=drug.forms.find(form=>
-    form.type==='liquid'&&form.route==='PO'
-  );
-  return oralLiquid||drug.forms[0];
-}
-
-function applyAutomaticPCM(patient){
-  if(state.settings.pcmManual||!patient.weight) return;
-  state.settings.pcmForm=patient.weight>=25
-    ? 'pcm-250-liquid':'pcm-125-liquid';
+function scheduleSave(){
+  clearTimeout(saveTimer);
+  saveTimer=setTimeout(saveState,100);
 }
 
 
 /* ============================================================
-   G. RENDERING
+   7. RENDERING
    ============================================================ */
 
-function optionsHTML(options,selected){
-  return options.map(([value,label])=>
-    `<option value="${escapeHTML(value)}"${
-      String(value)===String(selected)?' selected':''
-    }>${escapeHTML(label)}</option>`
-  ).join('');
+function optionHTML(value,label,selected){
+  return `<option value="${esc(value)}"${
+    String(value)===String(selected)?' selected':''
+  }>${esc(label)}</option>`;
 }
 
-function formOptions(forms,selected){
-  return optionsHTML(forms.map(form=>[form.id,form.label]),selected);
+function selectHTML(id,selected,options,attributes=''){
+  return `<select id="${esc(id)}" class="form-select" ${attributes}>
+    ${options.map(([value,label])=>
+      optionHTML(value,label,selected)
+    ).join('')}
+  </select>`;
 }
 
-function applyTheme(){
-  const theme=state.settings.theme;
-  document.documentElement.dataset.theme=theme;
-  $('themeButton').textContent=theme==='dark'?'Light mode':'Dark mode';
-  $('themeButton').setAttribute('aria-pressed',String(theme==='dark'));
-}
-
-function syncStaticControls(){
-  Object.entries(state.patient).forEach(([key,value])=>{
-    const control=document.querySelector(`[data-patient="${key}"]`);
-    if(control) control.value=value;
-  });
-
-  $('pcmForm').innerHTML=formOptions(PCM_FORMS,state.settings.pcmForm);
-
-  [
-    'pcmTarget','pcmDaily','liquidStep',
-    'pcmTabletStep','tabletStep','doseDisplay'
-  ].forEach(key=>$(key).value=state.settings[key]);
-
-  $('rememberPatient').checked=state.settings.rememberPatient;
-  $('growthRange').value=state.settings.growthRange;
-
-  Object.entries(state.pregnancy).forEach(([key,value])=>{
-    const control=document.querySelector(`[data-pregnancy="${key}"]`);
-    if(control) control.value=value;
-  });
-
-  const categories=['All',...new Set(DRUGS.map(drug=>drug.category))];
-  $('category').innerHTML=optionsHTML(
-    categories.map(category=>[category,category]),
-    state.ui.category
+function configSelect(id,key,options){
+  return selectHTML(
+    id,state.config[key],options,
+    `data-config="${esc(key)}"`
   );
-  $('search').value=state.ui.search;
+}
+
+function preserveFocus(callback){
+  const active=document.activeElement;
+  const id=active?.id;
+  let selection=null;
+
+  try{
+    if(active&&['text','search'].includes(active.type)){
+      selection=[active.selectionStart,active.selectionEnd];
+    }
+  }catch(error){}
+
+  callback();
+
+  if(!id) return;
+  const replacement=$(id);
+  if(!replacement||replacement===active) return;
+
+  replacement.focus({preventScroll:true});
+  if(selection){
+    try{replacement.setSelectionRange(...selection)}catch(error){}
+  }
+}
+
+function syncPatientInputs(){
+  document.querySelectorAll('[data-patient]').forEach(input=>{
+    input.value=state.patient[input.dataset.patient];
+  });
+}
+
+function applyDark(on){
+  document.body.classList.toggle('dark',on);
+  $('darkToggle').textContent=on?'☀️':'🌙';
+  $('darkToggle').setAttribute('aria-pressed',String(on));
 }
 
 function renderTabs(){
-  const names=['drugs','growth','pregnancy'];
-
-  names.forEach(name=>{
-    const active=state.ui.tab===name;
-    $('tab-'+name).setAttribute('aria-selected',String(active));
-    $('tab-'+name).tabIndex=active?0:-1;
-    $('panel-'+name).hidden=!active;
+  document.querySelectorAll('[data-tab]').forEach(button=>{
+    const active=button.dataset.tab===state.activeTab;
+    button.classList.toggle('active',active);
+    button.setAttribute('aria-selected',String(active));
+    button.tabIndex=active?0:-1;
   });
+
+  $('mainPanel').setAttribute(
+    'aria-labelledby','tab-'+state.activeTab
+  );
 }
 
-function renderSummary(patient){
+function renderInfo(patient){
   const chips=[];
+  const add=(text,kind='')=>{
+    chips.push(`<span class="chip ${kind}">${esc(text)}</span>`);
+  };
 
-  function chip(text,kind=''){
-    chips.push(`<span class="chip ${kind}">${escapeHTML(text)}</span>`);
-  }
-
-  if(patient.weight){
-    chip(fmt(patient.weight)+' kg','teal');
-  }else if(state.patient.weight!==''){
-    chip('Weight: 0.5–150 kg','red');
+  if(patient.wt){
+    add('⚖️ '+num(patient.wt)+' kg','wt');
+  }else if(state.patient.wt!==''){
+    add('Weight must be 0.5–150 kg','invalid');
   }
 
   if(patient.age){
-    chip(patient.age.text,'accent');
+    add('📅 '+ageText(patient.age),'age');
 
-    if(patient.weight){
-      const pct=estimatePercentile(
-        patient.weight,patient.age.fractionalMonths,patient.sex
-      );
-      if(pct!==null) chip('Weight P'+pct+' · supplied dataset');
+    const percentile=estimatePercentile(
+      patient.wt,patient.age.months,patient.gender
+    );
+    if(percentile!==null){
+      add('📊 Weight P'+percentile,'pct');
     }
-  }else{
-    const hasDate=[
-      state.patient.year,state.patient.month,state.patient.day
-    ].some(Boolean);
+  }
 
-    if(hasDate){
-      chip(patient.dob?'Future DOB':'Invalid / incomplete DOB','red');
-    }
+  const hasDate=[
+    state.patient.year,state.patient.month,state.patient.day
+  ].some(Boolean);
+
+  if(hasDate&&!patient.date){
+    add('Invalid or incomplete date','invalid');
+  }else if(
+    state.dateKind==='DOB'&&patient.date&&!patient.age
+  ){
+    add('DOB is in the future','invalid');
+  }
+
+  if(state.dateKind!=='DOB'){
+    add('Date mode: '+state.dateKind);
   }
 
   if(state.patient.temperature!==''){
-    const fahrenheit=Number(state.patient.temperature);
-    if(Number.isFinite(fahrenheit)){
-      const celsius=(fahrenheit-32)*5/9;
-      chip(celsius.toFixed(1)+' °C',celsius>=38?'red':'');
+    const value=Number(state.patient.temperature);
+    if(Number.isFinite(value)){
+      add('🌡️ '+((value-32)*5/9).toFixed(1)+'°C','temp');
     }
   }
 
-  $('patientSummary').innerHTML=chips.join('');
-}
-
-function metric(label,value,detail,main=false){
-  return `
-    <div class="metric${main?' main':''}">
-      <div class="metric-label">${escapeHTML(label)}</div>
-      <div class="metric-value numeric">${escapeHTML(value)}</div>
-      <div class="metric-sub">${detail}</div>
-    </div>`;
+  $('infoBar').innerHTML=chips.join('');
 }
 
 function renderPCM(patient){
-  const result=calculatePCM(patient,state.settings);
-  $('copyPCM').disabled=!result.copyable;
-  $('pcmForm').value=result.form.id;
+  const formulation=pcmFormFor(patient);
+  const result=calculatePCM(patient,state.config,formulation);
 
-  const rectal=result.form.route==='PR';
-  $('pcmTarget').disabled=rectal;
-  $('pcmDaily').disabled=rectal;
-  $('liquidStep').disabled=result.form.type!=='liquid';
-  $('pcmTabletStep').disabled=result.form.type!=='tablet';
-
-  if(result.empty){
-    $('pcmResult').innerHTML='<div class="empty">Enter weight to calculate.</div>';
-    return;
-  }
-
-  if(result.reference){
-    $('pcmResult').innerHTML=
-      `<div class="flag">${escapeHTML(result.reference)}</div>`;
-    return;
-  }
-
-  let html='<div class="metrics">';
-
-  html+=metric(
-    result.amount===null?'Calculated dose':'Per dose',
-    result.amountText,
-    `<strong>${fmt(result.dose)} mg</strong> · ${
-      fmt(result.dose/result.weight)
-    } mg/kg/dose`,
-    true
-  );
-
-  html+=metric(
-    'Frequency',
-    result.frequency,
-    `Minimum ${result.interval} hours between doses.<br>
-     Maximum <strong>${result.maximumDoses} doses</strong> in any 24 hours.`
-  );
-
-  html+=metric(
-    '24-hour total limit',
-    fmt(result.dailyMaximum)+' mg',
-    `${result.dailyRate} mg/kg/day · cap 4 g/day<br>
-     ${result.maximumDoses} current doses = ${
-       fmt(result.dose*result.maximumDoses)
-     } mg`
-  );
-
-  html+='</div>';
-
-  if(result.amount===null){
-    html+=`<div class="flag">
-      No matching selected unit. Equivalent:
-      ${fmt(result.dose/result.form.strength)}
-      ${escapeHTML(unitName(result.form.type,true))}.
-    </div>`;
-  }
-
-  html+=`<div class="footnote" style="margin-top:10px">
-    ${rectal
-      ? 'Rectal profile: 15–20 mg/kg/dose; whole suppositories. '
-      : 'Oral range: 10–15 mg/kg/dose. '}
-    All-source 24-hour total.
-    ${!patient.age?'Age unavailable: standard non-neonatal profile.':''}
-  </div>`;
-
-  $('pcmResult').innerHTML=html;
-}
-
-function profileControl(drug){
-  const options=PROFILE_OPTIONS[drug.id];
-  if(!options) return '';
-
-  let html=`
-    <label class="field">
-      <span>Dosing profile</span>
-      <select data-profile="${drug.id}" aria-label="${escapeHTML(drug.name)} profile">
-        ${optionsHTML(options,state.profiles[drug.id])}
-      </select>
+  let controls=`
+    <label>Formulation
+      ${selectHTML(
+        'pcmForm',
+        formulation.id,
+        PCM_FORMS.map(item=>[item.id,item.l]),
+        'data-pcm-form'
+      )}
     </label>`;
 
-  if(drug.id==='augmentin'&&state.profiles.augmentin==='custom'){
-    html+=`
-      <label class="field">
-        <span>Amoxicillin · mg/kg/day</span>
-        <input type="number" min="1" max="200" step="0.1"
-          data-augmentin="daily" value="${state.augmentinCustom.daily}">
+  if(formulation.t!=='supp'){
+    controls+=`
+      <label>Target
+        ${configSelect('pcmTarget','pcmTarget',[
+          [10,'10 mg/kg/dose'],
+          [12.5,'12.5 mg/kg/dose'],
+          [15,'15 mg/kg/dose']
+        ])}
       </label>
-      <label class="field">
-        <span>Doses per day</span>
-        <select data-augmentin="count">
-          ${optionsHTML([[2,'BD'],[3,'TDS']],state.augmentinCustom.count)}
-        </select>
-      </label>
-      <label class="field">
-        <span>Amoxicillin cap · mg/dose</span>
-        <input type="number" min="1" max="2000" step="1"
-          data-augmentin="maxDose" value="${state.augmentinCustom.maxDose}">
+      <label>Daily profile
+        ${configSelect('pcmDaily','pcmDaily',[
+          [60,'60 mg/kg/day; max 4 doses'],
+          [75,'75 mg/kg/day; max 5 doses']
+        ])}
       </label>`;
+  }
+
+  if(formulation.t==='syr'){
+    controls+=`
+      <label>Measuring step
+        ${configSelect('pcmStep','pcmStep',[
+          [.5,'0.5 mL'],[.1,'0.1 mL']
+        ])}
+      </label>`;
+  }else if(formulation.t==='tab'){
+    controls+=`
+      <label>Tablet increment
+        ${configSelect('pcmTabletStep','pcmTabletStep',[
+          [1,'Whole tablet'],
+          [.5,'Half tablet: divisible products']
+        ])}
+      </label>`;
+  }
+
+  let body='<div class="pcm-detail">Enter weight to calculate.</div>';
+
+  if(result?.neonatal){
+    body=warning(
+      'Neonatal paracetamol requires a separate gestation/PMA dosing profile.'
+    );
+  }else if(result){
+    body=`
+      <div class="pcm-grid">
+        <div class="pcm-card primary">
+          <div class="pcm-label">${
+            result.amount===null?'Calculated target':'Per dose'
+          }</div>
+          <div class="pcm-value">${esc(result.amountText)}</div>
+          <div class="pcm-detail">
+            <strong>${num(result.dose)} mg</strong>
+            · ${num(result.dose/result.wt)} mg/kg/dose
+            <br>${esc(result.form.l)}
+          </div>
+        </div>
+
+        <div class="pcm-card">
+          <div class="pcm-label">Interval and dose count</div>
+          <div class="pcm-value small">${result.frequency}</div>
+          <div class="pcm-detail">
+            Minimum interval: ${result.interval} hours<br>
+            Maximum <strong>${result.maximumDoses} doses</strong>
+            in any 24 hours
+          </div>
+        </div>
+
+        <div class="pcm-card">
+          <div class="pcm-label">Maximum total in 24 hours</div>
+          <div class="pcm-value small">${num(result.dailyMaximum)} mg</div>
+          <div class="pcm-detail">
+            ${result.dailyRate} mg/kg/day; maximum 4 g/day<br>
+            Dose range: ${range(result.low,result.high,'mg')}<br>
+            ${result.maximumDoses} doses at this amount:
+            ${num(result.dose*result.maximumDoses)} mg
+          </div>
+        </div>
+      </div>
+
+      ${result.amount===null?warning(
+        'No matching whole/selected unit. Calculated equivalent: '+
+        num(result.dose/result.form.c)+' '+
+        (result.form.t==='syr'?'mL':'units')+'.'
+      ):''}
+
+      ${result.rectal?note(
+        'Rectal profile: 15–20mg/kg/dose Q6H; max 60mg/kg/day; whole suppositories.'
+      ):''}
+
+      ${!patient.age?note(
+        'Age not entered: standard non-neonatal profile displayed.'
+      ):''}
+
+      ${note(
+        'Daily total includes all oral, rectal and combination-product doses.'
+      )}`;
+  }
+
+  return `
+    <section class="pcm-box" aria-label="Paracetamol calculator">
+      <div class="pcm-heading">
+        <div>
+          <h2>Paracetamol <span style="font-weight:500">/ Panadol</span></h2>
+          <div class="pcm-sub">Weight-based dose and formulation conversion</div>
+        </div>
+        <button class="pcm-copy" type="button" data-action="copy-pcm"
+          ${result?.copyable?'':'disabled'}>Copy instructions</button>
+      </div>
+
+      <div class="pcm-controls">${controls}</div>
+      ${body}
+      <div id="copyStatus" class="pcm-sub" role="status"></div>
+    </section>`;
+}
+
+function augmentinControls(){
+  let html=configSelect(
+    'augmentinProfile','augmentinProfile',AUGMENTIN_PROFILES
+  );
+
+  if(state.config.augmentinProfile==='custom'){
+    html+=`
+      <label class="inline-label" for="augmentinCustomDaily">
+        Amoxicillin mg/kg/day
+      </label>
+      <input id="augmentinCustomDaily" class="inline-input"
+        type="number" min="1" max="200" step="0.1"
+        value="${state.config.augmentinCustomDaily}"
+        data-config="augmentinCustomDaily">
+
+      ${configSelect(
+        'augmentinCustomFrequency','augmentinCustomFrequency',
+        [[2,'BD'],[3,'TDS']]
+      )}`;
   }
 
   return html;
 }
 
-function resultHTML(result,form){
-  if(result.reference){
-    return {
-      dose:`<div class="small">${escapeHTML(result.reference)}</div>`,
-      amount:'—',
-      frequency:'—',
-      copyable:false
-    };
+function renderDrugRows(patient){
+  const search=state.search.trim().toLowerCase();
+  const drugs=DRUGS.filter(drug=>
+    (state.category==='All'||drug.cat===state.category)&&
+    (!search||(
+      drug.name+' '+drug.cat+' '+drug.note
+    ).toLowerCase().includes(search))
+  );
+
+  if(!drugs.length){
+    return '<tr><td colspan="5" class="empty">No matching drugs.</td></tr>';
   }
 
-  if(!result.lines.length){
-    return {dose:'—',amount:'—',frequency:'—',copyable:false};
-  }
+  return drugs.map(drug=>{
+    const formulation=selectedForm(drug,patient);
+    const result=calculateDrug(
+      drug,formulation,patient,state.config
+    );
 
-  let copyable=result.flags.length===0;
+    const flags=[
+      ...eligibilityFlags(drug,formulation,patient),
+      ...result.flags
+    ];
 
-  const dose=result.lines.map(line=>`
-    <div class="result-line">
-      ${line.label?`<span class="result-label">${escapeHTML(line.label)}</span>`:''}
-      <div class="dose-value numeric">
-        ${range(line.low,line.high,line.unit)}${
-          line.period==='day'?'/day':''
-        }
-      </div>
-    </div>`
-  ).join('');
-
-  const amount=result.lines.map(line=>{
-    const equivalent=amountEquivalent(line,form,state.settings);
-    if(!equivalent.dispensable||!near(line.low,line.high)){
-      copyable=false;
-    }
+    const formulationHTML=drug.forms.length>1
+      ? selectHTML(
+          'form-'+drug.id,
+          formulation.id,
+          drug.forms.map(item=>[item.id,item.l]),
+          `data-drug-form="${drug.id}" aria-label="${esc(drug.name)} formulation"`
+        )
+      : `<span class="calc-note">${esc(formulation.l)}</span>`;
 
     return `
-      <div class="result-line">
-        ${line.label?`<span class="result-label">${escapeHTML(line.label)}</span>`:''}
-        <div class="amount-value numeric">${escapeHTML(equivalent.text)}${
-          line.period==='day'?'/day':''
-        }</div>
-        ${equivalent.note
-          ? `<div class="result-note">${escapeHTML(equivalent.note)}</div>`
-          : ''}
-      </div>`;
+      <tr${flags.length?' class="age-warn"':''}>
+        <td>
+          <div class="drug-name">
+            ${esc(drug.name)}
+            ${flags.length?'<span class="age-badge">CHECK</span>':''}
+          </div>
+          <div class="drug-note">
+            ${esc(drug.cat)} · ${esc(drug.note)}
+          </div>
+        </td>
+
+        <td>
+          <div class="form-stack">
+            ${formulationHTML}
+            ${drug.id==='augmentin'?augmentinControls():''}
+          </div>
+        </td>
+
+        <td class="dose-val">
+          ${result.html?result.dose:esc(result.dose)}
+          ${result.notes.map(note).join('')}
+          ${[...new Set(flags)].map(warning).join('')}
+        </td>
+
+        <td class="vol-val">${result.html?result.vol:esc(result.vol)}</td>
+        <td class="freq-val">${esc(result.freq)}</td>
+      </tr>`;
   }).join('');
+}
 
-  const frequencies=[...new Set(result.lines.map(line=>line.frequency))];
-  const frequency=frequencies.map(value=>
-    `<div class="frequency-value">${escapeHTML(value)}</div>`
-  ).join('');
-
-  const notes=result.notes.map(value=>
-    `<div class="result-note">${escapeHTML(value)}</div>`
-  ).join('');
-
-  const flags=result.flags.map(value=>
-    `<div class="flag">${escapeHTML(value)}</div>`
-  ).join('');
-
-  return {dose:dose+notes+flags,amount,frequency,copyable};
+function referencesHTML(){
+  return `
+    <details class="sources">
+      <summary>Dosing references and profile notes</summary>
+      <div>
+        <a href="https://www.medicines.org.uk/emc/"
+          target="_blank" rel="noopener noreferrer">UK product monographs</a>
+        ·
+        <a href="https://www.cdc.gov/flu/hcp/antivirals/summary-clinicians.html"
+          target="_blank" rel="noopener noreferrer">CDC influenza antivirals</a>
+        ·
+        <a href="https://www.rch.org.au/clinicalguide/guideline_index/Acute_pain_management/"
+          target="_blank" rel="noopener noreferrer">RCH acute pain</a>
+        ·
+        <a href="https://cps.ca/en/documents/position/oral-ondansetron"
+          target="_blank" rel="noopener noreferrer">CPS ondansetron</a>
+      </div>
+      <div>
+        Configured local profiles retain supplied formulary settings;
+        not all product labels have been independently revalidated.
+        Solid-dose equivalents are not instructions to divide capsules
+        or suppositories.
+      </div>
+    </details>`;
 }
 
 function renderDrugs(patient){
-  const search=state.ui.search.trim().toLowerCase();
+  $('mainPanel').innerHTML=`
+    <div class="toolbar">
+      <input id="drugSearchInput" type="search"
+        class="search-input"
+        placeholder="Search drug, category or dosing note..."
+        value="${esc(state.search)}"
+        aria-label="Search drugs">
 
-  const filtered=DRUGS.filter(drug=>{
-    const categoryMatches=state.ui.category==='All'||
-      drug.category===state.ui.category;
+      <select id="categorySelect" class="form-select"
+        aria-label="Drug category">
+        ${CATEGORIES.map(category=>
+          optionHTML(category,category,state.category)
+        ).join('')}
+      </select>
 
-    const searchMatches=!search||[
-      drug.name,drug.brand,drug.category,drug.note
-    ].filter(Boolean).join(' ').toLowerCase().includes(search);
+      <label class="toolbar-note">
+        Tablet increment
+        ${configSelect('tabletStep','tabletStep',[
+          [1,'Whole'],[.5,'Half: divisible products']
+        ])}
+      </label>
+    </div>
 
-    return categoryMatches&&searchMatches;
-  });
+    <div id="pcmContainer">${renderPCM(patient)}</div>
 
-  $('drugRows').innerHTML=filtered.map(drug=>{
-    const form=selectedForm(drug,patient);
-    const result=calculateDrug(
-      drug,form,patient,state.profiles,state.augmentinCustom
-    );
-    const display=resultHTML(result,form);
+    <div class="table-scroll">
+      <table class="dtable">
+        <thead>
+          <tr>
+            <th>Drug / profile</th>
+            <th>Formulation</th>
+            <th>Per dose / stated daily total</th>
+            <th>Volume / amount</th>
+            <th>Frequency</th>
+          </tr>
+        </thead>
+        <tbody id="drugRows">${renderDrugRows(patient)}</tbody>
+      </table>
+    </div>
 
-    return `
-      <tr class="${result.flags.length?'row-outside':''}">
-        <td class="drug-cell">
-          <div class="drug-name">
-            ${escapeHTML(drug.name)}
-            ${result.flags.length?'<span class="badge amber">PROFILE</span>':''}
-          </div>
-          <div class="drug-note">
-            ${escapeHTML(drug.brand||drug.category)}
-            ${drug.local?'<span class="badge local-label">Local profile</span>':''}
-          </div>
-          <div class="drug-note">${escapeHTML(drug.note)}</div>
-        </td>
-
-        <td class="form-cell">
-          <div class="form-stack">
-            <select data-form="${drug.id}"
-              aria-label="${escapeHTML(drug.name)} formulation">
-              ${formOptions(drug.forms,form.id)}
-            </select>
-            <div class="footnote">${escapeHTML(form.route)}</div>
-            ${profileControl(drug)}
-          </div>
-        </td>
-
-        <td class="dose-cell">${display.dose}</td>
-        <td class="amount-cell">${display.amount}</td>
-        <td class="frequency-cell">${display.frequency}</td>
-        <td class="action-cell">
-          <button class="copy-row" type="button"
-            data-copy="${drug.id}"
-            ${display.copyable?'':'disabled'}
-            aria-label="Copy ${escapeHTML(drug.name)}">
-            Copy
-          </button>
-        </td>
-      </tr>`;
-  }).join('')||'<tr><td colspan="6" class="empty">No matching drugs.</td></tr>';
-
-  $('drugCount').textContent=
-    filtered.length+' of '+DRUGS.length+
-    ' drugs · calculated equivalents are not rounded dispensing instructions';
+    ${referencesHTML()}`;
 }
 
-function growthSVG(patient,maxMonths){
-  const column=patient.sex==='F'?1:2;
-  const rows=GROWTH_ROWS.filter(row=>row[0]<=maxMonths);
-  const W=1100,H=440;
-  const left=58,right=28,top=22,bottom=50;
-  const patientMonths=patient.age?.fractionalMonths;
-  const patientVisible=patient.weight&&patientMonths!==undefined&&
-    patientMonths>=0&&patientMonths<=maxMonths;
+function buildGrowthSVG(patient){
+  const column=patient.gender==='F'?1:2;
+  const maxX=state.growthZoom==='toddler'?36:216;
+  const rows=GROWTH_ROWS.filter(row=>row[0]<=maxX);
+  const age=patient.age?.months??null;
 
-  const maxReference=Math.max(...rows.flatMap(row=>row[column]));
-  const maxWeight=Math.max(
-    maxMonths===36?20:100,
-    Math.ceil(maxReference/10)*10,
-    patientVisible?Math.ceil(patient.weight/10)*10:0
-  );
+  const W=1000,H=420,L=58,R=20,T=18,B=48;
+  const minY=0;
 
-  const x=value=>left+value/maxMonths*(W-left-right);
-  const y=value=>H-bottom-value/maxWeight*(H-top-bottom);
-  const xStep=maxMonths===36?6:24;
-  const yStep=maxMonths===36?2:10;
+  let maxY=state.growthZoom==='toddler'?20:100;
+
+  if(patient.wt&&age!==null&&age<=maxX){
+    maxY=Math.max(maxY,Math.ceil(patient.wt/5)*5+5);
+  }
+
+  const x=value=>L+value/maxX*(W-L-R);
+  const y=value=>T+(maxY-value)/(maxY-minY)*(H-T-B);
+  const labelColour=document.body.classList.contains('dark')
+    ? '#a0aec0':'#64748b';
 
   let svg=`
-    <svg viewBox="0 0 ${W} ${H}" role="img"
-      aria-label="${patient.sex==='F'?'Female':'Male'} weight-for-age chart">
+    <svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none"
+      role="img" aria-label="Weight-for-age growth chart">
       <defs>
-        <clipPath id="growthClip">
-          <rect x="${left}" y="${top}"
-            width="${W-left-right}" height="${H-top-bottom}"/>
+        <clipPath id="growthPlotClip">
+          <rect x="${L}" y="${T}" width="${W-L-R}" height="${H-T-B}"/>
         </clipPath>
       </defs>`;
 
-  for(let month=0;month<=maxMonths;month+=xStep){
+  const yearStep=maxX===36?.5:2;
+
+  for(let year=0;year<=maxX/12;year+=yearStep){
     svg+=`
-      <line x1="${x(month)}" y1="${top}" x2="${x(month)}"
-        y2="${H-bottom}" stroke="currentColor" opacity=".1"/>
-      <text x="${x(month)}" y="${H-25}"
-        text-anchor="middle" font-size="12">${fmt(month/12,1)}</text>`;
+      <line x1="${x(year*12)}" y1="${T}"
+        x2="${x(year*12)}" y2="${H-B}"
+        stroke="rgba(148,163,184,.35)"/>
+      <text x="${x(year*12)}" y="${H-20}" text-anchor="middle"
+        font-size="12" fill="${labelColour}">${num(year)}</text>`;
   }
 
-  for(let kg=0;kg<=maxWeight;kg+=yStep){
+  const kgStep=maxX===36?2:10;
+
+  for(let kg=0;kg<=maxY;kg+=kgStep){
     svg+=`
-      <line x1="${left}" y1="${y(kg)}" x2="${W-right}"
-        y2="${y(kg)}" stroke="currentColor" opacity=".1"/>
-      <text x="${left-10}" y="${y(kg)+4}"
-        text-anchor="end" font-size="12">${kg}</text>`;
+      <line x1="${L}" y1="${y(kg)}" x2="${W-R}" y2="${y(kg)}"
+        stroke="rgba(148,163,184,.35)"/>
+      <text x="${L-10}" y="${y(kg)+4}" text-anchor="end"
+        font-size="12" fill="${labelColour}">${kg}</text>`;
   }
 
-  svg+='<g clip-path="url(#growthClip)">';
+  svg+='<g clip-path="url(#growthPlotClip)">';
 
-  APP.percentiles.forEach((percentile,index)=>{
+  GROWTH_PCTS.forEach((percentile,index)=>{
     const points=rows.map(row=>
       x(row[0])+','+y(row[column][index])
     ).join(' ');
 
     svg+=`
       <polyline points="${points}" fill="none"
-        stroke="${APP.chartColours[index]}"
-        stroke-width="${percentile===50?3:1.8}"
+        stroke="${CHART_COLOURS[index]}"
+        stroke-width="${percentile===50?3:2}"
         stroke-linecap="round" stroke-linejoin="round"/>`;
+
+    const last=rows[rows.length-1];
+
+    svg+=`
+      <text x="${x(last[0])-4}" y="${y(last[column][index])-4}"
+        text-anchor="end" font-size="11"
+        fill="${CHART_COLOURS[index]}" font-weight="800">
+        P${percentile}
+      </text>`;
   });
 
-  if(patientVisible){
+  if(patient.wt&&age!==null&&age>=0&&age<=maxX){
+    const textX=Math.min(x(age)+10,W-R-8);
+    const anchor=x(age)>W-140?'end':'start';
+
     svg+=`
-      <line x1="${x(patientMonths)}" y1="${top}"
-        x2="${x(patientMonths)}" y2="${H-bottom}"
-        stroke="#ef4444" stroke-dasharray="5 5" opacity=".6"/>
-      <circle cx="${x(patientMonths)}" cy="${y(patient.weight)}"
-        r="6" fill="#ef4444" stroke="white" stroke-width="2"/>`;
+      <line x1="${x(age)}" y1="${T}" x2="${x(age)}" y2="${H-B}"
+        stroke="#ef4444" stroke-width="1.5" stroke-dasharray="5 5"/>
+      <circle cx="${x(age)}" cy="${y(patient.wt)}"
+        r="7" fill="#ef4444" stroke="#fff" stroke-width="3"/>
+      <text x="${textX}" y="${Math.max(T+14,y(patient.wt)-10)}"
+        text-anchor="${anchor}" font-size="13"
+        fill="#ef4444" font-weight="900">${num(patient.wt)} kg</text>`;
   }
 
   svg+=`
       </g>
-      <text x="${W/2}" y="${H-5}" text-anchor="middle" font-size="12">
-        Age · years
-      </text>
-      <text x="16" y="${H/2}" text-anchor="middle" font-size="12"
-        transform="rotate(-90 16 ${H/2})">Weight · kg</text>
+      <text x="${W/2}" y="${H-4}" text-anchor="middle"
+        font-size="13" fill="${labelColour}">Age (years)</text>
+      <text x="16" y="${H/2}" text-anchor="middle"
+        font-size="13" fill="${labelColour}"
+        transform="rotate(-90 16 ${H/2})">Weight (kg)</text>
     </svg>`;
 
   return svg;
 }
 
 function renderGrowth(patient){
-  const percentile=patient.age&&patient.weight
-    ? estimatePercentile(
-        patient.weight,patient.age.fractionalMonths,patient.sex
-      )
-    : null;
-
-  $('growthSummary').innerHTML=[
-    patient.weight?fmt(patient.weight)+' kg':'Weight —',
-    patient.age?.text||'Age —',
-    patient.sex==='F'?'Female':'Male',
-    percentile===null?'Percentile —':'Estimated P'+percentile
-  ].map(text=>`<span class="chip">${escapeHTML(text)}</span>`).join('');
-
-  $('growthChart').innerHTML=growthSVG(
-    patient,state.settings.growthRange
+  const percentile=estimatePercentile(
+    patient.wt,patient.age?.months??null,patient.gender
   );
 
-  $('growthLegend').innerHTML=APP.percentiles.map((percentile,index)=>
-    `<span class="legend-item">
-      <span class="legend-dot" style="background:${APP.chartColours[index]}"></span>
-      P${percentile}
-    </span>`
-  ).join('');
-}
+  $('mainPanel').innerHTML=`
+    <div class="chart-wrap">
+      <div class="toolbar">
+        <select id="growthGender" class="hdr-select"
+          aria-label="Sex for growth reference">
+          ${optionHTML('M','Male',patient.gender)}
+          ${optionHTML('F','Female',patient.gender)}
+        </select>
 
-function renderPregnancy(){
-  const scan=state.pregnancy.kind==='SCAN';
-  $('scanWeeksField').hidden=!scan;
-  $('scanDaysField').hidden=!scan;
+        <button type="button"
+          class="icon-btn ${state.growthZoom==='toddler'?'active':''}"
+          data-zoom="toddler">🔍+ 0–3y</button>
 
-  const result=pregnancyCalculation(state.pregnancy);
+        <button type="button"
+          class="icon-btn ${state.growthZoom==='all'?'active':''}"
+          data-zoom="all">🔍− 0–18y</button>
 
-  if(result.empty){
-    $('pregResult').innerHTML=
-      '<div class="empty">Enter a reference date.</div>';
-    return;
-  }
+        <span class="toolbar-note">
+          Weight-for-age chart. Use zoom for 0–3 years.
+        </span>
+      </div>
 
-  if(result.error){
-    $('pregResult').innerHTML=
-      `<div class="flag">${escapeHTML(result.error)}</div>`;
-    return;
-  }
+      <div class="chart-card">
+        <div class="chart-box">${buildGrowthSVG(patient)}</div>
 
-  $('pregResult').innerHTML=`
-    <div class="metrics">
-      ${metric(
-        'Gestation at '+dateText(result.asOf),
-        result.gaText,
-        escapeHTML(result.trimester),
-        true
-      )}
-      ${metric(
-        'Estimated delivery',
-        dateText(result.edd),
-        result.daysToEDD+' days to EDD'
-      )}
-      ${metric(
-        'Estimated LMP',
-        dateText(result.lmp),
-        'Estimated conception: '+dateText(result.conception)
-      )}
+        <div class="chart-legend">
+          ${GROWTH_PCTS.map((percentile,index)=>`
+            <span class="legend-item">
+              <span class="legend-line"
+                style="background:${CHART_COLOURS[index]}"></span>
+              P${percentile}
+            </span>`
+          ).join('')}
+        </div>
+      </div>
+
+      <div class="result-card">
+        <strong>Patient:</strong> ${patient.wt?num(patient.wt)+' kg':'—'} ·
+        <strong>Age:</strong> ${ageText(patient.age)} ·
+        <strong>Sex:</strong> ${patient.gender==='M'?'Male':'Female'} ·
+        <strong>Estimated weight percentile:</strong>
+        ${percentile!==null?'P'+percentile:'—'}
+      </div>
+
+      <div class="calc-note">
+        Reference: supplied growth dataset; source not specified.
+        Linear interpolation; no extrapolation beyond 18 years.
+      </div>
     </div>`;
 }
 
-function renderClinical(){
-  const patient=patientContext();
-  applyAutomaticPCM(patient);
-  renderSummary(patient);
-  renderPCM(patient);
-  renderDrugs(patient);
-
-  if(state.ui.tab==='growth') renderGrowth(patient);
+function gaText(days){
+  return days<0?'—':Math.floor(days/7)+'w '+days%7+'d';
 }
 
-function renderAll(){
-  applyTheme();
-  syncStaticControls();
-  renderTabs();
-  renderClinical();
-  renderGrowth(patientContext());
-  renderPregnancy();
+function trimester(days){
+  return days<0?'—':days<98?'1st trimester':
+    days<196?'2nd trimester':'3rd trimester';
 }
 
-function setStatus(text){
-  $('appStatus').textContent=text;
+function pregnancyResult(patient){
+  const date=patient.date;
+  if(!date){
+    return '<div class="result-small">Enter a valid date in the header.</div>';
+  }
+
+  if(state.dateKind==='DOB'){
+    return `
+      <div class="result-big">DOB mode</div>
+      <div class="result-small">
+        Date is treated as patient DOB.<br>
+        Age: <strong>${ageText(ageAt(date))}</strong><br>
+        DOB: <strong>${dateText(date)}</strong>
+      </div>`;
+  }
+
+  let lmp;
+
+  if(state.dateKind==='LMP'){
+    lmp=date;
+  }else if(state.dateKind==='EDD'){
+    lmp=addDays(date,-280);
+  }else{
+    if(state.scanWeeks===''){
+      return '<div class="result-small">Enter GA at scan.</div>';
+    }
+
+    const weeks=Number(state.scanWeeks);
+    const days=state.scanDays===''?0:Number(state.scanDays);
+
+    if(!Number.isInteger(weeks)||weeks<0||weeks>45||
+       !Number.isInteger(days)||days<0||days>6){
+      return warning('Enter 0–45 whole weeks and 0–6 days.');
+    }
+
+    lmp=addDays(date,-(weeks*7+days));
+  }
+
+  const today=new Date();
+  const edd=addDays(lmp,280);
+  const ga=daysBetween(lmp,today);
+  const daysTo=daysBetween(today,edd);
+
+  return `
+    <div class="result-big">${gaText(ga)}</div>
+    <div class="result-small">
+      Input date treated as ${state.dateKind==='SCAN'?'scan date':state.dateKind}:
+      <strong>${dateText(date)}</strong><br>
+      ${state.dateKind==='SCAN'
+        ? 'GA at scan: <strong>'+esc(state.scanWeeks)+'w '+
+          esc(state.scanDays||'0')+'d</strong><br>'
+        : ''}
+      EDD: <strong>${dateText(edd)}</strong><br>
+      Estimated LMP: <strong>${dateText(lmp)}</strong><br>
+      ${trimester(ga)}<br>
+      Days to EDD: ${daysTo}<br>
+      Estimated conception: ${dateText(addDays(lmp,14))}
+    </div>`;
+}
+
+function renderPregnancy(patient){
+  $('mainPanel').innerHTML=`
+    <div class="date-kind-box">
+      <label class="hdr-label" for="pregnancyDateKind">Header date is</label>
+
+      <select id="pregnancyDateKind" class="hdr-select">
+        ${[
+          ['DOB','DOB'],['LMP','LMP'],['EDD','EDD'],['SCAN','Scan Date']
+        ].map(([value,label])=>
+          optionHTML(value,label,state.dateKind)
+        ).join('')}
+      </select>
+
+      <span class="hint">
+        Current header date:
+        <strong>${dateText(patient.date)}</strong>
+      </span>
+
+      ${state.dateKind==='SCAN'?`
+        <span class="hdr-label">GA at scan</span>
+        <input id="scanWeeks" type="number"
+          class="hdr-input scan-part" placeholder="w"
+          min="0" max="45" step="1"
+          value="${esc(state.scanWeeks)}"
+          aria-label="GA at scan in weeks">
+        <input id="scanDays" type="number"
+          class="hdr-input scan-part" placeholder="d"
+          min="0" max="6" step="1"
+          value="${esc(state.scanDays)}"
+          aria-label="GA at scan additional days">
+      `:''}
+    </div>
+
+    <div id="pregnancyResult" class="result-card">
+      ${pregnancyResult(patient)}
+    </div>
+
+    <div class="calc-note">
+      Uses the header DOB / Date fields.
+      Standard EDD calculation: 280 days from LMP.
+      Age-dependent drug calculations are unavailable while date mode
+      is LMP, EDD or Scan Date.
+    </div>`;
+}
+
+function render(){
+  preserveFocus(()=>{
+    const patient=patientContext();
+
+    renderInfo(patient);
+    renderTabs();
+
+    if(state.activeTab==='drugs') renderDrugs(patient);
+    else if(state.activeTab==='growth') renderGrowth(patient);
+    else renderPregnancy(patient);
+  });
 }
 
 
 /* ============================================================
-   H. EVENTS AND CLIPBOARD
+   8. EVENTS AND CLIPBOARD
    ============================================================ */
 
-async function copyText(text){
-  $('copyFallback').replaceChildren();
+function setConfig(key,raw){
+  const allowed={
+    pcmTarget:[10,12.5,15],
+    pcmStep:[.1,.5],
+    pcmDaily:[60,75],
+    pcmTabletStep:[.5,1],
+    tabletStep:[.5,1],
+    augmentinCustomFrequency:[2,3]
+  };
+
+  if(key==='augmentinProfile'){
+    if(!AUGMENTIN_PROFILES.some(([value])=>value===raw)) return false;
+    state.config[key]=raw;
+    return true;
+  }
+
+  const value=Number(raw);
+
+  if(key==='augmentinCustomDaily'){
+    if(!Number.isFinite(value)||value<1||value>200) return false;
+    state.config[key]=value;
+    return true;
+  }
+
+  if(!allowed[key]?.includes(value)) return false;
+  state.config[key]=value;
+  return true;
+}
+
+function clearAll(){
+  clearTimeout(saveTimer);
+
+  const config={...state.config};
+  state=freshState();
+  state.config=config;
+
+  syncPatientInputs();
+  render();
+
+  try{
+    localStorage.removeItem(STORAGE_KEY);
+    localStorage.removeItem(LEGACY_KEY);
+  }catch(error){}
+
+  $('wt').focus();
+}
+
+async function copyPCM(){
+  const patient=patientContext();
+  const formulation=pcmFormFor(patient);
+  const result=calculatePCM(patient,state.config,formulation);
+  if(!result?.copyable) return;
+
+  const text=[
+    'Paracetamol '+result.form.l,
+    'Weight: '+num(result.wt)+' kg',
+    (result.rectal?'Rectal':'Oral')+': '+result.amountText+
+      ' ('+num(result.dose)+' mg) per dose as required.',
+    'Minimum interval: '+result.interval+' hours.',
+    'Maximum '+result.maximumDoses+' doses in any rolling 24 hours.',
+    'Total paracetamol from all sources must not exceed '+
+      num(result.dailyMaximum)+' mg in 24 hours.'
+  ].join('\n');
 
   try{
     await navigator.clipboard.writeText(text);
-    setStatus('Copied.');
+    if($('copyStatus')) $('copyStatus').textContent='Copied.';
     return;
-  }catch(error){
-    /* Local-file contexts may not expose the Clipboard API. */
-  }
+  }catch(error){}
 
   const field=document.createElement('textarea');
   field.value=text;
-  field.className='copy-fallback';
-  field.rows=5;
-  field.setAttribute('aria-label','Text to copy');
-  $('copyFallback').append(field);
-  field.focus();
+  field.style.position='fixed';
+  field.style.left='-9999px';
+  document.body.append(field);
   field.select();
 
   let copied=false;
   try{copied=document.execCommand('copy')}catch(error){}
+  field.remove();
 
-  if(copied){
-    field.remove();
-    setStatus('Copied.');
-  }else{
-    setStatus('Clipboard unavailable. Selected text is ready for manual copying.');
+  const status=$('copyStatus');
+  if(!status) return;
+
+  status.textContent=copied?'Copied.':'Copy manually:';
+
+  if(!copied){
+    const output=document.createElement('textarea');
+    output.value=text;
+    output.rows=6;
+    output.className='copy-fallback';
+    output.setAttribute('aria-label','Paracetamol instructions');
+    status.append(output);
+    output.focus();
+    output.select();
   }
 }
 
-function pcmCopyText(result){
-  return [
-    'Paracetamol · '+result.form.label,
-    'Weight: '+fmt(result.weight)+' kg',
-    result.form.route+': '+result.amountText+
-      ' ('+fmt(result.dose)+' mg) per dose PRN.',
-    'Minimum interval '+result.interval+' hours.',
-    'Maximum '+result.maximumDoses+
-      ' doses in any rolling 24 hours.',
-    'All-source 24-hour total limit: '+fmt(result.dailyMaximum)+' mg.'
-  ].join('\n');
-}
-
-function copyDrug(id){
-  const drug=DRUG_BY_ID.get(id);
-  if(!drug) return;
-
-  const patient=patientContext();
-  const form=selectedForm(drug,patient);
-  const result=calculateDrug(
-    drug,form,patient,state.profiles,state.augmentinCustom
-  );
-  const display=resultHTML(result,form);
-
-  if(!display.copyable) return;
-
-  const text=[
-    drug.name+(drug.brand?' / '+drug.brand:''),
-    form.label+' · '+form.route,
-    'Weight: '+fmt(patient.weight)+' kg',
-    ...result.lines.map(line=>{
-      const equivalent=amountEquivalent(line,form,state.settings);
-      return (line.label?line.label+': ':'')+
-        range(line.low,line.high,line.unit)+
-        (line.period==='day'?'/day':'/dose')+
-        ' = '+equivalent.text+
-        (line.period==='day'?'/day':'/dose')+
-        ' · '+line.frequency;
-    }),
-    ...result.notes
-  ].join('\n');
-
-  copyText(text);
-}
-
-function switchTab(name,focus=false){
-  if(!['drugs','growth','pregnancy'].includes(name)) return;
-  state.ui.tab=name;
-  renderTabs();
-
-  if(name==='growth') renderGrowth(patientContext());
-  if(name==='pregnancy') renderPregnancy();
-  if(focus) $('tab-'+name).focus();
-}
-
-function clearPatient(){
-  state.patient=newPatient();
-  state.pregnancy=newPregnancy();
-  state.forms={};
-  state.settings.pcmManual=false;
-  state.ui.search='';
-  state.ui.category='All';
-  state.ui.tab='drugs';
-
-  renderAll();
-  saveState();
-  setStatus('Patient cleared. Preferences retained.');
-  $('weight').focus();
-}
-
-function exportPreferences(){
-  const data={
-    schema:4,
-    version:APP.version,
-    settings:state.settings,
-    forms:state.forms,
-    profiles:state.profiles,
-    augmentinCustom:state.augmentinCustom
-  };
-
-  const blob=new Blob([JSON.stringify(data,null,2)],{
-    type:'application/json'
-  });
-
-  const url=URL.createObjectURL(blob);
-  const anchor=document.createElement('a');
-  anchor.href=url;
-  anchor.download='paediatric-calculator-preferences.json';
-  anchor.click();
-  setTimeout(()=>URL.revokeObjectURL(url),1000);
-}
-
 function installEvents(){
-  document.addEventListener('input',event=>{
-    const target=event.target;
+  $('darkToggle').addEventListener('click',()=>{
+    const on=!document.body.classList.contains('dark');
+    applyDark(on);
 
-    if(target.dataset.patient){
-      state.patient[target.dataset.patient]=target.value;
-      renderClinical();
-      saveState();
-      return;
-    }
+    try{localStorage.setItem(DARK_KEY,String(on))}catch(error){}
 
-    if(target.id==='search'){
-      state.ui.search=target.value;
-      renderDrugs(patientContext());
-      return;
-    }
-
-    if(target.dataset.pregnancy){
-      state.pregnancy[target.dataset.pregnancy]=target.value;
-      renderPregnancy();
-      saveState();
-    }
+    if(state.activeTab==='growth') render();
   });
 
-  document.addEventListener('change',event=>{
-    const target=event.target;
+  $('clearButton').addEventListener('click',clearAll);
 
-    if(target.dataset.setting){
-      const key=target.dataset.setting;
-      const numericKeys=[
-        'pcmTarget','pcmDaily','liquidStep',
-        'pcmTabletStep','tabletStep'
-      ];
-
-      state.settings[key]=numericKeys.includes(key)
-        ? Number(target.value):target.value;
-
-      if(key==='pcmForm') state.settings.pcmManual=true;
-      renderClinical();
-      saveState();
-      return;
-    }
-
-    if(target.dataset.form){
-      state.forms[target.dataset.form]=target.value;
-      renderDrugs(patientContext());
-      saveState();
-      return;
-    }
-
-    if(target.dataset.profile){
-      state.profiles[target.dataset.profile]=target.value;
-
-      if(target.dataset.profile==='guaifenesin'){
-        state.forms.guaifenesin=
-          target.value==='mr'?'gua-600':'gua-100';
-      }
-
-      renderDrugs(patientContext());
-      saveState();
-      return;
-    }
-
-    if(target.dataset.augmentin){
-      const key=target.dataset.augmentin;
-      const value=Number(target.value);
-      const valid=Number.isFinite(value)&&(
-        key==='daily'?value>0&&value<=200:
-        key==='count'?[2,3].includes(value):
-        value>0&&value<=2000
-      );
-
-      if(valid){
-        state.augmentinCustom[key]=value;
-        renderDrugs(patientContext());
-        saveState();
-      }else{
-        target.value=state.augmentinCustom[key];
-        setStatus('Custom target outside configured input bounds.');
-      }
-      return;
-    }
-
-    if(target.id==='category'){
-      state.ui.category=target.value;
-      renderDrugs(patientContext());
-    }
-
-    if(target.id==='growthRange'){
-      state.settings.growthRange=Number(target.value);
-      renderGrowth(patientContext());
-      saveState();
-    }
-
-    if(target.id==='rememberPatient'){
-      state.settings.rememberPatient=target.checked;
-      saveState();
-      setStatus(
-        target.checked?'Patient retention enabled.':
-          'Patient retention disabled; stored patient fields removed.'
-      );
-    }
-  });
-
-  document.addEventListener('click',event=>{
-    const button=event.target.closest('button');
-    if(!button) return;
-
-    if(button.dataset.tab){
-      switchTab(button.dataset.tab);
-      return;
-    }
-
-    if(button.id==='themeButton'){
-      state.settings.theme=state.settings.theme==='dark'?'light':'dark';
-      applyTheme();
-      saveState();
-      return;
-    }
-
-    if(button.dataset.copy){
-      copyDrug(button.dataset.copy);
-      return;
-    }
-
-    switch(button.dataset.action){
-      case 'copy-pcm':{
-        const result=calculatePCM(patientContext(),state.settings);
-        if(result.copyable) copyText(pcmCopyText(result));
-        break;
-      }
-      case 'clear':
-        clearPatient();
-        break;
-      case 'print':
-        window.print();
-        break;
-      case 'tests':{
-        const tests=runTests();
-        const failed=tests.filter(test=>!test.passed).length;
-        setStatus(
-          tests.length+' tests; '+failed+' failed. See console for details.'
-        );
-        break;
-      }
-      case 'export':
-        exportPreferences();
-        break;
-      case 'reset':{
-        const patient=state.patient;
-        const pregnancy=state.pregnancy;
-        state=initialState();
-        state.patient=patient;
-        state.pregnancy=pregnancy;
-        renderAll();
-        saveState();
-        setStatus('Preferences reset.');
-        break;
-      }
-    }
-  });
-
-  document.querySelector('.tabs').addEventListener('keydown',event=>{
-    const tabs=[...document.querySelectorAll('[data-tab]')];
-    const current=tabs.indexOf(document.activeElement);
-    if(current<0) return;
-
-    let next=null;
-    if(event.key==='ArrowRight') next=(current+1)%tabs.length;
-    if(event.key==='ArrowLeft') next=(current-1+tabs.length)%tabs.length;
-    if(event.key==='Home') next=0;
-    if(event.key==='End') next=tabs.length-1;
-
-    if(next!==null){
-      event.preventDefault();
-      switchTab(tabs[next].dataset.tab,true);
-    }
-  });
-
-  ['dobYear','dobMonth','dobDay'].forEach(id=>{
-    $(id).addEventListener('paste',event=>{
-      const text=event.clipboardData?.getData('text')||'';
-      const date=parsePastedDOB(text);
-      if(!date) return;
-
-      event.preventDefault();
-
-      state.patient.year=String(date.getFullYear());
-      state.patient.month=String(date.getMonth()+1);
-      state.patient.day=String(date.getDate());
-
-      $('dobYear').value=state.patient.year;
-      $('dobMonth').value=state.patient.month;
-      $('dobDay').value=state.patient.day;
-
-      renderClinical();
-      saveState();
+  document.querySelectorAll('[data-patient]').forEach(input=>{
+    input.addEventListener('input',()=>{
+      state.patient[input.dataset.patient]=input.value;
+      render();
+      scheduleSave();
     });
   });
 
-  window.addEventListener('pageshow',()=>{
-    renderClinical();
+  ['dob-y','dob-m','dob-d'].forEach(id=>{
+    $(id).addEventListener('paste',event=>{
+      const parsed=parseDOB(event.clipboardData?.getData('text')||'');
+      if(!parsed) return;
+
+      event.preventDefault();
+      state.patient.year=String(parsed.getFullYear());
+      state.patient.month=String(parsed.getMonth()+1);
+      state.patient.day=String(parsed.getDate());
+
+      syncPatientInputs();
+      render();
+      scheduleSave();
+    });
   });
+
+  $('tabBar').addEventListener('click',event=>{
+    const button=event.target.closest('[data-tab]');
+    if(!button) return;
+
+    state.activeTab=button.dataset.tab;
+    render();
+    scheduleSave();
+  });
+
+  $('tabBar').addEventListener('keydown',event=>{
+    const buttons=[...$('tabBar').querySelectorAll('[data-tab]')];
+    const current=buttons.indexOf(document.activeElement);
+    if(current<0) return;
+
+    let next=null;
+    if(event.key==='ArrowRight') next=(current+1)%buttons.length;
+    if(event.key==='ArrowLeft') next=(current-1+buttons.length)%buttons.length;
+    if(event.key==='Home') next=0;
+    if(event.key==='End') next=buttons.length-1;
+
+    if(next!==null){
+      event.preventDefault();
+      state.activeTab=buttons[next].dataset.tab;
+      render();
+      buttons[next].focus();
+      scheduleSave();
+    }
+  });
+
+  $('mainPanel').addEventListener('input',event=>{
+    const target=event.target;
+
+    if(target.id==='drugSearchInput'){
+      state.search=target.value;
+      $('drugRows').innerHTML=renderDrugRows(patientContext());
+      scheduleSave();
+      return;
+    }
+
+    if(target.id==='scanWeeks'||target.id==='scanDays'){
+      state[target.id]=target.value;
+      $('pregnancyResult').innerHTML=pregnancyResult(patientContext());
+      scheduleSave();
+    }
+  });
+
+  $('mainPanel').addEventListener('change',event=>{
+    const target=event.target;
+
+    if(target.dataset.config){
+      if(setConfig(target.dataset.config,target.value)){
+        render();
+        scheduleSave();
+      }else{
+        target.value=state.config[target.dataset.config];
+      }
+      return;
+    }
+
+    if(target.hasAttribute('data-pcm-form')){
+      if(PCM_FORMS.some(item=>item.id===target.value)){
+        state.pcmForm=target.value;
+        state.pcmTouched=true;
+        render();
+        scheduleSave();
+      }
+      return;
+    }
+
+    if(target.dataset.drugForm){
+      const drug=DRUG_MAP.get(target.dataset.drugForm);
+      if(drug?.forms.some(item=>item.id===target.value)){
+        state.forms[drug.id]=target.value;
+        render();
+        scheduleSave();
+      }
+      return;
+    }
+
+    if(target.id==='categorySelect'){
+      state.category=target.value;
+      $('drugRows').innerHTML=renderDrugRows(patientContext());
+      scheduleSave();
+      return;
+    }
+
+    if(target.id==='growthGender'){
+      state.patient.gender=target.value;
+      $('gender').value=target.value;
+      render();
+      scheduleSave();
+      return;
+    }
+
+    if(target.id==='pregnancyDateKind'){
+      state.dateKind=target.value;
+      render();
+      scheduleSave();
+    }
+  });
+
+  $('mainPanel').addEventListener('click',event=>{
+    const button=event.target.closest('button');
+    if(!button) return;
+
+    if(button.dataset.zoom){
+      state.growthZoom=button.dataset.zoom;
+      render();
+      scheduleSave();
+    }
+
+    if(button.dataset.action==='copy-pcm'){
+      copyPCM();
+    }
+  });
+
+  window.addEventListener('pageshow',render);
 }
 
 
 /* ============================================================
-   I. REGRESSION TESTS
+   9. REGRESSION TESTS AND INITIALISATION
+
+   Browser console: runPaedTests()
+   Tests are available but are not claimed to have been executed.
    ============================================================ */
 
-function runTests(){
+function runPaedTests(){
   const tests=[];
+  const check=(test,passed)=>tests.push({test,passed:Boolean(passed)});
 
-  function check(name,condition){
-    tests.push({test:name,passed:Boolean(condition)});
-  }
-
-  function context(weight,months=null,days=null){
+  function testPatient(wt,months=null,days=null){
     return {
-      weight,
-      sex:'M',
-      dob:null,
+      wt,gender:'M',date:null,
       age:months===null?null:{
-        months,
-        days:days??Math.round(months*30.4375),
-        fractionalMonths:months,
-        text:months+' months'
+        months,days:days??Math.round(months*30.4375)
       }
     };
   }
 
-  function calculate(id,weight,months,profileOverrides={},formId=null){
-    const drug=DRUG_BY_ID.get(id);
-    const form=drug.forms.find(item=>item.id===formId)||drug.forms[0];
-
+  function testDrug(id,wt,months,formId=null){
+    const drug=DRUG_MAP.get(id);
+    const formulation=drug.forms.find(item=>item.id===formId)||drug.forms[0];
     return calculateDrug(
-      drug,form,context(weight,months),
-      {...DEFAULT_PROFILES,...profileOverrides},
-      {daily:45,count:2,maxDose:1000}
+      drug,formulation,testPatient(wt,months),DEFAULT_CONFIG
     );
   }
 
-  check('Reject invalid calendar date',strictDate(2025,2,29)===null);
-  check('Accept leap date',strictDate(2024,2,29)!==null);
-  check('Reject month overflow',strictDate(2026,13,1)===null);
+  check('Reject invalid date',validDate(2025,2,29)===null);
+  check('Accept leap date',validDate(2024,2,29)!==null);
+  check('Reject month overflow',validDate(2026,13,1)===null);
 
   check(
-    'Calendar subtraction ignores time of day',
+    'Calendar days ignore time of day',
     daysBetween(
-      new Date(2026,0,1,23,59),new Date(2026,0,2,0,1)
+      new Date(2026,0,1,23,59),
+      new Date(2026,0,2,0,1)
     )===1
   );
 
-  check('DOB text parser',parsePastedDOB('02-Feb-2020')?.getMonth()===1);
-
   check(
-    'Quantisation never exceeds maximum',
-    nearestStep(9.9,8,9.9,0.5)===9.5
+    'Quantisation respects maximum',
+    nearestInRange(9.9,8,9.9,.5)===9.5
   );
 
   check(
-    'Unachievable whole unit returns null',
-    nearestStep(0.4,0.4,0.4,1)===null
+    'Unachievable unit returns null',
+    nearestInRange(.4,.4,.4,1)===null
   );
 
   check(
     'Desloratadine exact 6y boundary',
-    calculate('desloratadine',20,72).lines[0].low===2.5
+    parseFloat(testDrug('desloratadine',20,72).dose)===2.5
   );
 
   check(
     'Desloratadine exact 12y boundary',
-    calculate('desloratadine',40,144).lines[0].low===5
+    parseFloat(testDrug('desloratadine',40,144).dose)===5
   );
 
   check(
-    'Age-based drug does not infer age from weight',
-    calculate('montelukast',20,null).lines.length===0
+    'Age is not inferred from weight',
+    testDrug('montelukast',20,null).vol==='Age not entered'
   );
 
   check(
-    'Oseltamivir infant 5 kg',
-    calculate('oseltamivir',5,6).lines[0].low===15
+    'Oseltamivir infant 5kg = 15mg',
+    parseFloat(testDrug('oseltamivir',5,6).dose)===15
   );
 
   check(
-    'Oseltamivir 23 kg boundary',
-    calculate('oseltamivir',23,72).lines[0].low===45
+    'Oseltamivir 23kg boundary = 45mg',
+    parseFloat(testDrug('oseltamivir',23,72).dose)===45
   );
 
   check(
-    'Oseltamivir 23.1 kg next band',
-    calculate('oseltamivir',23.1,72).lines[0].low===60
+    'Racecadotril 13kg boundary = 20mg',
+    parseFloat(testDrug('racecadotril',13,24).dose)===20
   );
 
   check(
-    'Prophylaxis preserves oseltamivir per-dose amount',
-    calculate('oseltamivir',23,72,{
-      oseltamivir:'prophylaxis'
-    }).lines[0].low===45
+    'Racecadotril 27kg boundary = 30mg',
+    parseFloat(testDrug('racecadotril',27,96).dose)===30
   );
 
   check(
-    'Racecadotril 13 kg boundary',
-    calculate('racecadotril',13,24).lines[0].low===20
+    'Hyoscine injection does not reuse oral profile',
+    testDrug('hyoscine',20,96,'hyo-im').dose==='IM protocol not configured'
+  );
+
+  const capsuleDrug=DRUG_MAP.get('mefenamic');
+  const capsuleResult=packDose(
+    capsuleDrug,capsuleDrug.forms[0],125,DEFAULT_CONFIG,{fixed:true}
   );
 
   check(
-    'Racecadotril 27 kg boundary',
-    calculate('racecadotril',27,96).lines[0].low===30
+    'Fractional capsule is marked as equivalent',
+    capsuleResult.vol.includes('equivalent')
   );
 
-  check(
-    'Chlorpheniramine oral cap',
-    calculate('chlorpheniramine',60,180,{},'chlor-2').lines[0].low===4
+  const pcm=calculatePCM(
+    testPatient(20,72),
+    DEFAULT_CONFIG,
+    PCM_FORMS.find(item=>item.id==='pcm-250-liquid')
   );
 
-  check(
-    'Chlorpheniramine IM uses separate dose',
-    calculate('chlorpheniramine',20,72,{},'chlor-im').lines[0].low===4
-  );
-
-  check(
-    'Hyoscine IM does not inherit oral calculation',
-    calculate('hyoscine',20,96,{},'hyo-im').lines.length===0
-  );
-
-  check(
-    'Azithromycin includes maintenance dose',
-    calculate('azithromycin',20,72).lines[1].low===100
-  );
-
-  check(
-    'Fexofenadine dose independent of tablet strength',
-    calculate('fexofenadine',50,180,{
-      fexofenadine:'rhinitis'
-    },'fexo-180').lines[0].low===120
-  );
-
-  const capsuleForm=capsule('test-cap','Test capsule',500);
-  const capsuleAmount=amountEquivalent(
-    makeLine(250,'BD'),capsuleForm,DEFAULT_SETTINGS
-  );
-
-  check(
-    'Half capsule is not a dispensable unit',
-    capsuleAmount.dispensable===false
-  );
-
-  const pcm=calculatePCM(context(20,72),{
-    ...DEFAULT_SETTINGS,pcmForm:'pcm-250-liquid'
-  });
-
-  check('PCM 20 kg dose is 300 mg',near(pcm.dose,300));
-  check('PCM 20 kg liquid is 6 mL',near(pcm.amount,6));
-  check('PCM 60 mg/kg/day limit is 1200 mg',pcm.dailyMaximum===1200);
+  check('PCM 20kg target = 300mg',Math.abs(pcm.dose-300)<1e-8);
+  check('PCM 20kg volume = 6mL',Math.abs(pcm.amount-6)<1e-8);
+  check('PCM daily maximum = 1200mg',pcm.dailyMaximum===1200);
   check('PCM 60 profile max 4 doses',pcm.maximumDoses===4);
 
-  const largePCM=calculatePCM(context(100,180),{
-    ...DEFAULT_SETTINGS,pcmForm:'pcm-500-tablet'
-  });
-
-  check('PCM single-dose cap',largePCM.dose<=1000);
-  check('PCM adult daily cap',largePCM.dailyMaximum===4000);
-
-  const neonatalPCM=calculatePCM(
-    context(3,0,10),DEFAULT_SETTINGS
+  const neonatal=calculatePCM(
+    testPatient(3,0,10),DEFAULT_CONFIG,PCM_FORMS[0]
   );
 
   check(
-    'Neonate does not inherit standard PCM schedule',
-    neonatalPCM.copyable===false&&Boolean(neonatalPCM.reference)
+    'Neonatal PCM does not inherit standard schedule',
+    neonatal.neonatal===true&&neonatal.copyable===false
   );
 
   check(
-    'Growth exact percentile boundary',
+    'Exact P50 boundary',
     estimatePercentile(9.45,12,'M')===50
   );
 
   check(
-    'Growth does not extrapolate beyond 18y',
+    'No growth extrapolation beyond 18y',
     interpolateGrowth(217,'M')===null
   );
 
-  const pregnancy=pregnancyCalculation({
-    kind:'LMP',date:'2026-01-01',asOf:'2026-01-08',
-    weeks:'',days:''
-  });
-
-  check('Pregnancy LMP 7-day interval',pregnancy.ga===7);
-  check('Pregnancy EDD interval',daysBetween(pregnancy.lmp,pregnancy.edd)===280);
-
-  const ids=DRUGS.map(drug=>drug.id);
-  check('Unique stable drug IDs',new Set(ids).size===ids.length);
+  check(
+    'Unique drug IDs',
+    new Set(DRUGS.map(drug=>drug.id)).size===DRUGS.length
+  );
 
   check(
-    'Unique formulation IDs within each drug',
+    'Unique form IDs within each drug',
     DRUGS.every(drug=>
-      new Set(drug.forms.map(form=>form.id)).size===drug.forms.length
+      new Set(drug.forms.map(item=>item.id)).size===drug.forms.length
     )
   );
 
@@ -3443,22 +3419,19 @@ function runTests(){
   return tests;
 }
 
+window.runPaedTests=runPaedTests;
 
-/* ============================================================
-   J. INITIALISATION
-   ============================================================ */
+loadState();
+syncPatientInputs();
 
-window.PaedApp=Object.freeze({
-  version:APP.version,
-  runTests,
-  calculateDrug,
-  calculatePCM,
-  pregnancyCalculation,
-  estimatePercentile
-});
+try{
+  applyDark(localStorage.getItem(DARK_KEY)==='true');
+}catch(error){
+  applyDark(false);
+}
 
 installEvents();
-renderAll();
+render();
 </script>
 </body>
 </html>
