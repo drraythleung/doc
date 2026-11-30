@@ -6,10 +6,6 @@
 <title>Paediatric Drug Calculator</title>
 
 <style>
-/* ============================================================
-   THEME
-   ============================================================ */
-
 :root{
   --bg:#eef2f7;
   --bg-accent:#e4ebf5;
@@ -23,13 +19,8 @@
   --primary-2:#1d4ed8;
   --primary-soft:#dbeafe;
   --danger:#b91c1c;
-  --danger-soft:#fee2e2;
-  --warn:#f59e0b;
   --warn-soft:#fef3c7;
-  --ok:#059669;
-  --ok-soft:#d1fae5;
   --volume:#d63031;
-  --shadow:0 12px 36px rgba(15,23,42,.08);
   --shadow-soft:0 8px 24px rgba(15,23,42,.06);
   --ui-font:Inter,Tahoma,Arial,sans-serif;
 }
@@ -48,13 +39,8 @@ body.dark{
   --primary-2:#93c5fd;
   --primary-soft:#203453;
   --danger:#fca5a5;
-  --ok:#6ee7b7;
   --volume:#ff7675;
 }
-
-/* ============================================================
-   BASE
-   ============================================================ */
 
 *{box-sizing:border-box;margin:0;padding:0}
 
@@ -82,7 +68,6 @@ body.dark{
 
 .container{max-width:1180px;margin:0 auto}
 [hidden]{display:none!important}
-
 button,input,select,textarea{font-family:var(--ui-font)}
 
 button{
@@ -105,10 +90,6 @@ button:disabled{opacity:.4;cursor:not-allowed;transform:none}
 }
 
 a{color:var(--primary-2)}
-
-/* ============================================================
-   HEADER
-   ============================================================ */
 
 .header{
   background:linear-gradient(135deg,#fff 0%,#f6f9fc 100%);
@@ -133,6 +114,7 @@ a{color:var(--primary-2)}
   letter-spacing:-.02em;
   color:var(--primary);
 }
+
 .header h1 span{margin-right:6px}
 
 .brand-badge{
@@ -157,6 +139,7 @@ a{color:var(--primary-2)}
   align-items:center;
   flex-wrap:wrap;
 }
+
 .header-fields{margin-top:12px}
 
 .hdr-input{
@@ -216,6 +199,7 @@ a{color:var(--primary-2)}
   gap:4px;
   line-height:1;
 }
+
 .dark-toggle:hover{transform:scale(1.08)}
 
 .btn-clear{
@@ -224,11 +208,8 @@ a{color:var(--primary-2)}
   border:1px solid var(--border);
   box-shadow:0 4px 10px rgba(15,23,42,.04);
 }
-.btn-clear:hover{background:#dfe6e9;border-color:#94a3b8}
 
-/* ============================================================
-   CHIPS / TABS / PANEL
-   ============================================================ */
+.btn-clear:hover{background:#dfe6e9;border-color:#94a3b8}
 
 .info-bar{
   display:flex;
@@ -246,6 +227,7 @@ a{color:var(--primary-2)}
   font-weight:700;
   box-shadow:0 1px 3px rgba(0,0,0,.04);
 }
+
 .chip.age{color:#6c5ce7}
 .chip.pct{color:#e17055}
 .chip.temp{color:var(--volume)}
@@ -264,7 +246,9 @@ a{color:var(--primary-2)}
   border:1px solid var(--border);
   border-bottom:none;
 }
+
 .tab:hover{border-color:#94a3b8;color:var(--text)}
+
 .tab.active{
   background:var(--panel);
   color:var(--text);
@@ -325,18 +309,14 @@ a{color:var(--primary-2)}
   font-size:14px;
   font-weight:900;
 }
+
 .icon-btn.active{
   background:linear-gradient(135deg,#1d4ed8,#2563eb);
   color:#fff;
   border-color:#2563eb;
 }
 
-/* ============================================================
-   DRUG TABLE
-   ============================================================ */
-
 .table-scroll{overflow-x:auto}
-
 .dtable{width:100%;border-collapse:collapse}
 
 .dtable th{
@@ -357,9 +337,10 @@ a{color:var(--primary-2)}
   vertical-align:top;
   font-size:15px;
 }
-.dtable tbody tr:hover{background:var(--panel-2)}
 
+.dtable tbody tr:hover{background:var(--panel-2)}
 .drug-name{font-weight:800;font-size:15px;color:var(--text)}
+
 .drug-note{
   color:var(--muted);
   font-size:12px;
@@ -374,16 +355,18 @@ a{color:var(--primary-2)}
   font-size:14px;
   background:var(--panel);
   cursor:pointer;
-  max-width:260px;
+  max-width:280px;
   color:var(--text);
   outline:none;
 }
+
 .form-stack{
   display:flex;
   flex-direction:column;
   gap:7px;
   align-items:flex-start;
 }
+
 .form-stack .form-select{width:100%}
 
 .dose-val{
@@ -440,6 +423,7 @@ a{color:var(--primary-2)}
 }
 
 .inline-label{font-size:12px;color:var(--muted)}
+
 .inline-input{
   width:90px;
   padding:8px;
@@ -450,120 +434,33 @@ a{color:var(--primary-2)}
   outline:none;
 }
 
-.empty{
-  padding:35px;
-  text-align:center;
-  color:var(--muted);
-}
+.empty{padding:35px;text-align:center;color:var(--muted)}
 
-/* ============================================================
-   PARACETAMOL — ORIGINAL V3 LAYOUT
-   ============================================================ */
-
-.pcm-box{
+.clinical-notice{
+  padding:10px 12px;
+  border:1px solid var(--border);
+  border-radius:10px;
   background:var(--panel-2);
-  border:1px solid var(--border);
-  border-radius:18px;
-  padding:20px;
-  margin-bottom:18px;
-}
-
-.pcm-heading{
-  display:flex;
-  justify-content:space-between;
-  align-items:flex-start;
-  flex-wrap:wrap;
-  gap:12px;
-  margin-bottom:16px;
-}
-.pcm-heading h2{
-  font-size:21px;
-  color:var(--text);
-  letter-spacing:-.025em;
-}
-
-.pcm-sub{
   color:var(--muted);
   font-size:12px;
-  line-height:1.6;
-  margin-top:5px;
+  line-height:1.5;
+  margin-bottom:14px;
 }
-
-.pcm-controls{
-  display:flex;
-  flex-wrap:wrap;
-  align-items:center;
-  gap:10px 14px;
-  margin-bottom:16px;
-}
-.pcm-controls label{
-  display:flex;
-  align-items:center;
-  gap:7px;
-  color:var(--text);
-  font-size:12px;
-  font-weight:800;
-}
-.pcm-controls .form-select{max-width:290px}
-
-.pcm-grid{
-  display:grid;
-  grid-template-columns:1.25fr 1fr 1fr;
-  gap:12px;
-}
-.pcm-card{
-  background:var(--panel);
-  border:1px solid var(--border);
-  border-radius:14px;
-  padding:17px;
-  min-width:0;
-}
-.pcm-card.primary{
-  border-color:#60a5fa;
-  box-shadow:inset 0 3px 0 #2563eb;
-}
-
-.pcm-label{
-  color:var(--muted);
-  font-size:11px;
-  font-weight:800;
-  text-transform:uppercase;
-  letter-spacing:.06em;
-  margin-bottom:9px;
-}
-.pcm-value{
-  color:var(--primary-2);
-  font-size:30px;
-  font-weight:900;
-  line-height:1.15;
-  overflow-wrap:anywhere;
-}
-.pcm-value.small{font-size:23px}
-
-.pcm-detail{
-  color:var(--muted);
-  font-size:13px;
-  line-height:1.6;
-  margin-top:9px;
-}
-.pcm-copy{background:#1d4ed8;color:#fff}
-
-/* ============================================================
-   GROWTH / PREGNANCY / REFERENCES
-   ============================================================ */
 
 .chart-wrap{display:grid;grid-template-columns:1fr;gap:14px}
+
 .chart-card{
   background:var(--panel-2);
   border:1px solid var(--border);
   border-radius:16px;
   padding:16px;
 }
+
 .chart-box{width:100%;height:440px;position:relative}
 .chart-box svg{width:100%;height:100%;display:block}
 .chart-box text{font-family:var(--ui-font)}
-
 .chart-legend{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+
 .legend-item{
   display:inline-flex;
   align-items:center;
@@ -572,6 +469,7 @@ a{color:var(--primary-2)}
   font-weight:800;
   color:var(--muted);
 }
+
 .legend-line{width:18px;height:3px;border-radius:999px}
 
 .result-card{
@@ -582,6 +480,7 @@ a{color:var(--primary-2)}
   color:var(--text);
   line-height:1.5;
 }
+
 .date-kind-box{
   display:flex;
   gap:10px;
@@ -593,17 +492,20 @@ a{color:var(--primary-2)}
   padding:14px;
   margin-bottom:14px;
 }
+
 .date-kind-box .hint{
   color:var(--muted);
   font-size:13px;
   font-weight:700;
 }
+
 .result-big{
   font-size:22px;
   font-weight:900;
   color:var(--primary-2);
   margin:6px 0;
 }
+
 .result-small{
   font-size:13px;
   color:var(--muted);
@@ -617,31 +519,22 @@ a{color:var(--primary-2)}
   font-size:12px;
   line-height:1.7;
 }
-.sources summary{cursor:pointer;font-weight:800}
-.copy-fallback{
-  width:100%;
-  margin-top:8px;
-  padding:10px;
-  background:var(--panel);
-  color:var(--text);
-  border:1px solid var(--border);
-  border-radius:10px;
-}
 
-/* ============================================================
-   DARK MODE DETAILS
-   ============================================================ */
+.sources summary{cursor:pointer;font-weight:800}
 
 body.dark .header{
   background:linear-gradient(135deg,#1c2035 0%,#181c2e 100%);
   border-color:#2a3050;
 }
+
 body.dark .brand-badge{
   background:rgba(59,130,246,.15);
   border-color:rgba(59,130,246,.3);
   color:#7cb3f4;
 }
+
 body.dark .hdr-label{color:#a0aec0}
+
 body.dark .hdr-input,
 body.dark .hdr-select,
 body.dark .search-input,
@@ -650,30 +543,32 @@ body.dark .form-select{
   border-color:#333a55;
   color:#dce3ef;
 }
+
 body.dark .dark-toggle{
   background:rgba(255,255,255,.08);
   border-color:#3a4060;
   color:#cad3e0;
 }
+
 body.dark .chip.age{color:#a29bfe}
 body.dark .chip.pct{color:#fab1a0}
 body.dark .chip.wt{color:#55efc4}
+
 body.dark .age-warn{
   background:linear-gradient(
     135deg,rgba(239,68,68,.12),rgba(239,68,68,.06)
   )!important;
 }
+
 body.dark .age-badge{background:#49361a;color:#fcd34d}
+
 body.dark .btn-clear{
   background:#242940;
   border-color:#333a55;
   color:#c4d0e0;
 }
-body.dark .btn-clear:hover{background:#2d3450}
 
-/* ============================================================
-   RESPONSIVE / PRINT
-   ============================================================ */
+body.dark .btn-clear:hover{background:#2d3450}
 
 @media(max-width:760px){
   html,body{font-size:13px}
@@ -689,23 +584,16 @@ body.dark .btn-clear:hover{background:#2d3450}
   .drug-name{font-size:13px}
   .dose-val,.vol-val{font-size:13px}
   .freq-val{font-size:12px}
-  .form-select{max-width:180px;font-size:12px}
+  .form-select{max-width:210px;font-size:12px}
   .hdr-input{font-size:13px;padding:8px;width:64px}
   .hdr-input.year{width:90px}
   .hdr-input.date-part{width:53px}
   .hdr-select{font-size:13px;padding:8px}
-  .pcm-box{padding:14px}
-  .pcm-grid{grid-template-columns:1fr}
-  .pcm-value{font-size:28px}
-  .pcm-controls{align-items:stretch;flex-direction:column}
-  .pcm-controls label{justify-content:space-between}
-  .pcm-controls .form-select{max-width:100%}
   .chart-box{height:360px}
 }
 
 @media print{
-  .dark-toggle,.btn-clear,.tabs,.pcm-copy,
-  .toolbar,.pcm-controls,.sources{
+  .dark-toggle,.btn-clear,.tabs,.toolbar,.sources{
     display:none!important;
   }
   body,body.dark{
@@ -721,16 +609,15 @@ body.dark .btn-clear:hover{background:#2d3450}
     color:#111!important;
   }
   .header{background:#fff!important}
-  .panel,.pcm-box,.pcm-card{box-shadow:none!important}
+  .panel{box-shadow:none!important}
   .table-scroll{overflow:visible}
-  .pcm-card,tr{break-inside:avoid}
+  tr{break-inside:avoid}
 }
 </style>
 </head>
 
 <body>
 <div class="container">
-
   <header class="header">
     <div class="brand-badge">Dr. Ray Leung Limited</div>
 
@@ -778,8 +665,7 @@ body.dark .btn-clear:hover{background:#2d3450}
 
   <div class="info-bar" id="infoBar" aria-live="polite"></div>
 
-  <nav class="tabs" id="tabBar" role="tablist"
-    aria-label="Calculators">
+  <nav class="tabs" id="tabBar" role="tablist" aria-label="Calculators">
     <button id="tab-drugs" class="tab active"
       type="button" role="tab" data-tab="drugs"
       aria-selected="true" aria-controls="mainPanel">Drugs</button>
@@ -800,27 +686,18 @@ body.dark .btn-clear:hover{background:#2d3450}
 <script>
 'use strict';
 
-/* ============================================================
-   MAINTENANCE MAP
-
-   1. Configuration and state
-   2. Formulary
-   3. Growth dataset
-   4. Pure utilities
-   5. Calculation engine
-   6. Storage
-   7. Rendering
-   8. Events and clipboard
-   9. Tests and initialisation
-
-   No patches, global function replacement, or inline handlers.
-   Drug selections are saved by stable drug/form IDs.
-   ============================================================ */
-
-
-/* ============================================================
-   1. CONFIGURATION AND STATE
-   ============================================================ */
+/*
+ * Complete replacement edition.
+ * Formulary changes:
+ * - Seven requested paracetamol preparations.
+ * - SR 665mg listed without automatic immediate-release dosing.
+ * - Augmentin ES preparation removed.
+ * - Nine requested drugs removed.
+ *
+ * Other dosing profiles retain the supplied configuration.
+ * This is not a comprehensive clinical validation.
+ * Browser console: runPaedTests()
+ */
 
 const STORAGE_KEY='paedCalc_clean_original_ui_v1';
 const LEGACY_KEY='paedCalcFull';
@@ -837,6 +714,15 @@ const DEFAULT_CONFIG={
   augmentinProfile:'auto',
   augmentinCustomDaily:45,
   augmentinCustomFrequency:2
+};
+
+const CONFIG_ALLOWED={
+  pcmTarget:[10,12.5,15],
+  pcmStep:[.1,.5],
+  pcmDaily:[60,75],
+  pcmTabletStep:[.5,1],
+  tabletStep:[.5,1],
+  augmentinCustomFrequency:[2,3]
 };
 
 const AUGMENTIN_PROFILES=[
@@ -873,13 +759,9 @@ function freshState(){
 let state=freshState();
 let saveTimer;
 
-
 /* ============================================================
-   2. FORMULARY
-
-   c: amount per mL for liquids, amount per unit for solids.
-   t: syr | tab | cap | supp | sachet | special.
-   minMonths/minDays are explicit; notes are not parsed as rules.
+   FORMULARY
+   c: amount per mL for liquids; amount per unit for solids.
    ============================================================ */
 
 function form(id,l,c,t,extra={}){
@@ -887,12 +769,37 @@ function form(id,l,c,t,extra={}){
 }
 
 const PCM_FORMS=[
-  form('pcm-125-liquid','Syr 125mg/5ml',25,'syr'),
-  form('pcm-250-liquid','Syr 250mg/5ml',50,'syr'),
-  form('pcm-120-chew','Chew Tab 120mg',120,'tab'),
-  form('pcm-500-tablet','Tab 500mg',500,'tab'),
-  form('pcm-125-supp','Supp 125mg',125,'supp'),
-  form('pcm-250-supp','Supp 250mg',250,'supp')
+  form(
+    'pcm-500-tablet',
+    'Tab 500 mg',
+    500,'tab'
+  ),
+  form(
+    'pcm-665-sr',
+    'Tab SR 665 mg',
+    665,'tab',
+    {release:'SR',unitStep:1}
+  ),
+  form(
+    'pcm-120-liquid',
+    'Susp 120 mg/5 mL',
+    24,'syr'
+  ),
+  form(
+    'pcm-250-liquid',
+    'Susp 250 mg/5 mL',
+    50,'syr'
+  ),
+  form(
+    'pcm-125-supp',
+    'Supp 125 mg',
+    125,'supp'
+  ),
+  form(
+    'pcm-250-supp',
+    'Supp 250 mg',
+    250,'supp'
+  )
 ];
 
 const DRUGS=[
@@ -904,22 +811,6 @@ const DRUGS=[
       form('ibu-liquid','Syr 100mg/5ml',20,'syr'),
       form('ibu-tablet','Tab 200mg',200,'tab')
     ]
-  },
-  {
-    id:'diclofenac',cat:'Analgesics',name:'Diclofenac (Voltaren)',
-    dose:1,maxD:50,freq:'TDS',minMonths:12,
-    note:'≥1y; Max 3mg/kg/day',
-    forms:[
-      form('dic-supp12','Supp 12.5mg',12.5,'supp'),
-      form('dic-supp25','Supp 25mg',25,'supp'),
-      form('dic-tab25','Tab 25mg',25,'tab')
-    ]
-  },
-  {
-    id:'mefenamic',cat:'Analgesics',name:'Mefenamic Acid (Ponstan)',
-    dose:6.5,maxD:500,freq:'TDS',minMonths:6,
-    note:'≥6m; configured local profile',
-    forms:[form('mef-cap250','Cap 250mg',250,'cap')]
   },
   {
     id:'amoxicillin',cat:'Antibiotics',name:'Amoxicillin',
@@ -939,8 +830,7 @@ const DRUGS=[
       form('aug-400','Susp 400/57 mg/5 mL',80,'syr',{clav:11.4}),
       form('aug-500','Tab 500/125 mg',500,'tab',{clav:125}),
       form('aug-250','Tab 250/125 mg',250,'tab',{clav:125}),
-      form('aug-875','Tab 875/125 mg',875,'tab',{clav:125}),
-      form('aug-600','ES susp 600/42.9 mg/5 mL',120,'syr',{clav:8.58})
+      form('aug-875','Tab 875/125 mg',875,'tab',{clav:125})
     ]
   },
   {
@@ -972,7 +862,8 @@ const DRUGS=[
   },
   {
     id:'cephalexin',cat:'Antibiotics',name:'Cephalexin',
-    dose:12.5,maxD:500,freq:'QID',note:'25–50mg/kg/day; calculation uses 50mg/kg/day',
+    dose:12.5,maxD:500,freq:'QID',
+    note:'25–50mg/kg/day; calculation uses 50mg/kg/day',
     forms:[form('ceph-cap250','Cap 250mg',250,'cap')]
   },
   {
@@ -1049,13 +940,6 @@ const DRUGS=[
       form('brom-liquid','Syr 4mg/5ml',0.8,'syr'),
       form('brom-tab8','Tab 8mg',8,'tab')
     ]
-  },
-  {
-    id:'carbocisteine',cat:'Respiratory',name:'Carbocisteine (Fluifort)',
-    rule:'carbocisteine',freq:'BD–TDS',minMonths:24,
-    note:'Configured 450mg/5mL product: 2–4y 2.5mL; 5–11y 5mL; ≥12y 10mL',
-    reference:'2–4y: 2.5mL; 5–11y: 5mL; ≥12y: 10mL',
-    forms:[form('carbo-liquid','Syr 450mg/5ml',90,'syr')]
   },
   {
     id:'guaifenesin',cat:'Respiratory',name:'Guaifenesin (Robitussin)',
@@ -1209,24 +1093,6 @@ const DRUGS=[
     ]
   },
   {
-    id:'hydroxyzine',cat:'Allergy',name:'Hydroxyzine',
-    rule:'hydroxyzine',freq:'BD–TDS',minMonths:12,maxD:25,
-    note:'≥1y; 0.5mg/kg/dose. Max/day: ≤40kg 2mg/kg; >40kg 100mg. QT risk.',
-    forms:[
-      form('hydro-tab10','Tab 10mg',10,'tab'),
-      form('hydro-tab25','Tab 25mg',25,'tab')
-    ]
-  },
-  {
-    id:'promethazine',cat:'Allergy',name:'Promethazine',
-    dose:0.5,maxD:25,freq:'BD–TDS',minMonths:24,
-    note:'≥2y; Sedating; also anti-emetic',
-    forms:[
-      form('prom-tab10','Tab 10mg',10,'tab'),
-      form('prom-tab25','Tab 25mg',25,'tab')
-    ]
-  },
-  {
     id:'fexofenadine',cat:'Allergy',name:'Fexofenadine (Telfast)',
     rule:'fexofenadine',freq:'DAILY',minMonths:24,
     note:'2–11y 30mg BD; ≥12y rhinitis 120mg or urticaria 180mg daily',
@@ -1269,15 +1135,6 @@ const DRUGS=[
     ]
   },
   {
-    id:'famotidine',cat:'GI',name:'Famotidine',
-    dose:0.5,maxD:20,freq:'BD',minMonths:12,
-    note:'≥1y; H2 blocker; 1mg/kg/day',
-    forms:[
-      form('famo-tab20','Tab 20mg',20,'tab'),
-      form('famo-tab40','Tab 40mg',40,'tab')
-    ]
-  },
-  {
     id:'smecta',cat:'GI',name:'Smecta (Diosmectite)',
     rule:'smecta',freq:'Divided doses',
     note:'Configured daily bands: <1y 1 sachet; 1–<2y 1–2; ≥2y 2–3. Some labels exclude <2y.',
@@ -1295,42 +1152,20 @@ const DRUGS=[
     ]
   },
   {
-    id:'domperidone',cat:'GI',name:'Domperidone',
-    rule:'domperidone',freq:'TDS before meals',minMonths:144,minWeight:35,
-    note:'EU/UK ≥12y & ≥35kg: 10mg TDS; max 30mg/day. QT/cardiac risk.',
-    forms:[form('dom-tab10','Tab 10mg',10,'tab')]
-  },
-  {
-    id:'dimeticone',cat:'GI',name:'Dimeticone Drops',
-    dose:1,maxD:80,freq:'QDS (before feeds)',
-    note:'Configured local colic/flatulence profile',
-    forms:[form('dime-liquid','Drops 20mg/mL',20,'syr')]
-  },
-  {
     id:'lactulose',cat:'GI',name:'Lactulose (Duphalac)',
     rule:'lactulose',freq:'Daily total',
     note:'Daily total: <1y 2.5mL; 1–4y 5mL; 5–9y 10mL; ≥10y 15mL',
     reference:'Daily total: <1y 2.5mL; 1–4y 5mL; 5–9y 10mL; ≥10y 15mL',
     forms:[form('lact-liquid','Syr 10g/15ml',10/15,'syr')]
-  },
-  {
-    id:'macrogol',cat:'GI',name:'Macrogol (Forlax)',
-    rule:'macrogol',freq:'DAILY',minMonths:96,
-    note:'10g macrogol 4000 product profile: ≥8y, 1–2 sachets/day',
-    reference:'10g product: age ≥8y, 1–2 sachets daily',
-    forms:[form('macro-s10','Sachet 10g',10,'sachet')]
   }
 ];
 
 const DRUG_MAP=new Map(DRUGS.map(drug=>[drug.id,drug]));
 const CATEGORIES=['All',...new Set(DRUGS.map(drug=>drug.cat))];
 
-
 /* ============================================================
-   3. GROWTH DATASET
-
-   Supplied sex-specific values retained.
-   Columns: ageMonths, female percentile values, male values.
+   GROWTH DATASET — supplied values retained unchanged
+   Columns: ageMonths, female values, male values
    ============================================================ */
 
 const GROWTH_PCTS=[2,9,25,50,75,91,98];
@@ -1396,9 +1231,8 @@ const GROWTH_ROWS=[
 [216,[40.02,43.23,47.06,51.70,57.45,64.80,74.53],[45.08,48.80,53.37,59.16,66.76,77.29,93.10]]
 ];
 
-
 /* ============================================================
-   4. PURE UTILITIES
+   PURE UTILITIES
    ============================================================ */
 
 function esc(value){
@@ -1523,7 +1357,6 @@ function nearestInRange(target,minimum,maximum,step){
 
   const first=Math.max(1,Math.ceil((minimum-1e-9)/step));
   const last=Math.floor((maximum+1e-9)/step);
-
   if(last<first) return null;
 
   return Number((
@@ -1533,6 +1366,7 @@ function nearestInRange(target,minimum,maximum,step){
 
 function unitLabel(amount,type){
   if(type==='syr') return num(amount)+' mL';
+
   const noun={
     tab:'tablet',cap:'capsule',supp:'suppository',sachet:'sachet'
   }[type]||'unit';
@@ -1559,9 +1393,8 @@ function directResult(dose,vol,freq,notes=[],flags=[]){
   return {dose,vol,freq,notes,flags};
 }
 
-
 /* ============================================================
-   5. CALCULATION ENGINE
+   CALCULATION ENGINE
    ============================================================ */
 
 function packDose(drug,formulation,target,config,options={}){
@@ -1663,8 +1496,7 @@ function augmentinPlan(formulation,wt,config){
   let profile=config.augmentinProfile;
 
   if(profile==='auto'){
-    if(formulation.id==='aug-600') profile='high';
-    else if(formulation.id==='aug-125') profile='four';
+    if(formulation.id==='aug-125') profile='four';
     else if(formulation.id==='aug-400') profile='standard';
     else if(formulation.id==='aug-875'){
       profile=wt>=40?'adult875':'standard';
@@ -1693,7 +1525,8 @@ function augmentinPlan(formulation,wt,config){
   if(profile==='high'){
     return {
       low:90*wt/2,high:90*wt/2,count:2,
-      label:'90 mg/kg/day; 14:1 formulation preferred',max:2000
+      label:'90 mg/kg/day; 14:1 formulation preferred',
+      max:2000
     };
   }
 
@@ -1701,14 +1534,16 @@ function augmentinPlan(formulation,wt,config){
     return {
       low:500,high:500,
       count:profile==='adult500bd'?2:3,
-      label:'Adult 500/125 mg regimen',clavPerDose:125,max:500
+      label:'Adult 500/125 mg regimen',
+      clavPerDose:125,max:500
     };
   }
 
   if(profile==='adult875'){
     return {
       low:875,high:875,count:2,
-      label:'Adult 875/125 mg regimen',clavPerDose:125,max:875
+      label:'Adult 875/125 mg regimen',
+      clavPerDose:125,max:875
     };
   }
 
@@ -1745,6 +1580,14 @@ function calculateAugmentin(formulation,patient,config){
   ];
 
   const flags=[];
+
+  if(config.augmentinProfile==='high'){
+    flags.push(
+      'The preferred 14:1 preparation is not in this formulary. '+
+      'Do not assume the selected product is an equivalent substitute; '+
+      'verify the regimen and clavulanate exposure.'
+    );
+  }
 
   if(plan.high>plan.max){
     notes.push('Amoxicillin limit: '+num(plan.max)+' mg/dose.');
@@ -1812,14 +1655,19 @@ function calculateDrug(drug,formulation,patient,config){
 
     case 'age':
       return packDose(
-        drug,formulation,ageBand(drug.bands,age),config,{fixed:true}
+        drug,formulation,ageBand(drug.bands,age),config,
+        {fixed:true}
       );
 
     case 'bilastine':
-      return packDose(drug,formulation,age<144?10:20,config,{fixed:true});
+      return packDose(
+        drug,formulation,age<144?10:20,config,{fixed:true}
+      );
 
     case 'loratadine':
-      return packDose(drug,formulation,wt<=30?5:10,config,{fixed:true});
+      return packDose(
+        drug,formulation,wt<=30?5:10,config,{fixed:true}
+      );
 
     case 'fexofenadine':
       if(age<144){
@@ -1877,15 +1725,6 @@ function calculateDrug(drug,formulation,patient,config){
         }
       );
 
-    case 'carbocisteine':{
-      const volume=age<60?2.5:age<144?5:10;
-      return directResult(
-        num(volume*formulation.c)+' mg',
-        num(volume)+' mL',drug.freq,
-        ['Configured 450mg/5mL product; salt/product equivalence not inferred.']
-      );
-    }
-
     case 'actifed':{
       if(formulation.id==='act-tablet'){
         const amount=age>=144?1:.5;
@@ -1924,18 +1763,6 @@ function calculateDrug(drug,formulation,patient,config){
       );
     }
 
-    case 'macrogol':
-      return directResult(
-        '10–20 g/day','1–2 sachets/day','DAILY',[],
-        age!==null&&age<96
-          ? ['This 10g product profile starts at 8y.']:[]
-      );
-
-    case 'domperidone':
-      return packDose(drug,formulation,10,config,{
-        fixed:true,max:10,freq:'TDS before meals'
-      });
-
     case 'azithromycin':{
       const day1=packDose(drug,formulation,10*wt,config,{max:500});
       const later=packDose(drug,formulation,5*wt,config,{max:250});
@@ -1971,16 +1798,6 @@ function calculateDrug(drug,formulation,patient,config){
         });
       }
       return packDose(drug,formulation,5*wt,config,{max:400});
-
-    case 'hydroxyzine':{
-      const dailyMaximum=wt<=40?2*wt:100;
-      return packDose(drug,formulation,.5*wt,config,{
-        max:Math.min(25,dailyMaximum/3),
-        notes:[
-          'Daily maximum '+num(dailyMaximum)+' mg; up to TDS allowed.'
-        ]
-      });
-    }
 
     case 'hyoscine':
       if(formulation.route==='IM'){
@@ -2024,14 +1841,13 @@ function eligibilityFlags(drug,formulation,patient){
 }
 
 function selectedForm(drug,patient){
-  const manual=state.forms[drug.id];
-  const saved=drug.forms.find(item=>item.id===manual);
+  const saved=drug.forms.find(item=>item.id===state.forms[drug.id]);
   if(saved) return saved;
 
   if(drug.id==='augmentin'){
     const wanted=patient.wt>=40&&patient.age?.months>=144
       ? 'aug-875':'aug-400';
-    return drug.forms.find(item=>item.id===wanted);
+    return drug.forms.find(item=>item.id===wanted)||drug.forms[0];
   }
 
   if(drug.id==='montelukast'&&patient.age){
@@ -2042,11 +1858,13 @@ function selectedForm(drug,patient){
   if(drug.id==='bilastine'&&patient.age){
     return drug.forms.find(item=>
       item.c===(patient.age.months<144?10:20)
-    );
+    )||drug.forms[0];
   }
 
   if(drug.id==='racecadotril'&&patient.wt){
-    return drug.forms.find(item=>item.c===(patient.wt<=13?10:30));
+    return drug.forms.find(item=>
+      item.c===(patient.wt<=13?10:30)
+    )||drug.forms[0];
   }
 
   return drug.forms.find(item=>
@@ -2055,21 +1873,32 @@ function selectedForm(drug,patient){
 }
 
 function pcmFormFor(patient){
-  if(!state.pcmTouched&&patient.wt){
-    return PCM_FORMS.find(item=>
-      item.id===(patient.wt>=25?'pcm-250-liquid':'pcm-125-liquid')
-    );
-  }
-  return PCM_FORMS.find(item=>item.id===state.pcmForm)||PCM_FORMS[0];
+  const defaultId=patient.wt&&patient.wt<25
+    ? 'pcm-120-liquid'
+    : 'pcm-250-liquid';
+
+  const defaultForm=PCM_FORMS.find(item=>item.id===defaultId);
+
+  if(!state.pcmTouched) return defaultForm;
+
+  return PCM_FORMS.find(item=>item.id===state.pcmForm)||defaultForm;
 }
 
 function calculatePCM(patient,config,formulation){
+  /*
+   * SR must never inherit immediate-release dosing or intervals.
+   * Product-specific SR dosing is deliberately not configured.
+   */
+  if(formulation.release==='SR'){
+    return {
+      form:formulation,
+      sustainedRelease:true,
+      copyable:false
+    };
+  }
+
   if(!patient.wt) return null;
 
-  /*
-   * Standard profiles below do not cover gestation/PMA-specific
-   * neonatal prescribing.
-   */
   if(patient.age&&patient.age.days<28){
     return {
       form:formulation,
@@ -2103,6 +1932,7 @@ function calculatePCM(patient,config,formulation){
   const dose=amount===null?target:amount*formulation.c;
   const interval=rectal?6:4;
   const doseLimit=rectal||dailyRate===60?4:5;
+
   const maximumDoses=Math.min(
     doseLimit,
     Math.floor(24/interval),
@@ -2137,6 +1967,7 @@ function interpolateGrowth(months,gender){
       );
     }
   }
+
   return null;
 }
 
@@ -2162,30 +1993,22 @@ function estimatePercentile(wt,months,gender){
       ).toFixed(1));
     }
   }
+
   return null;
 }
 
-
 /* ============================================================
-   6. STORAGE
-
-   New schema uses stable IDs.
-   Legacy array-index selections are migrated once.
-   Patient/date data remain browser-local, as in the supplied app.
+   STORAGE
+   Current stable-ID selections are validated against formulary.
+   Historical array-index selections are intentionally discarded.
+   Patient/date data remain browser-local.
    ============================================================ */
 
 function validateConfig(candidate={}){
+  if(!candidate||typeof candidate!=='object') candidate={};
   const config={...DEFAULT_CONFIG};
-  const allowed={
-    pcmTarget:[10,12.5,15],
-    pcmStep:[.1,.5],
-    pcmDaily:[60,75],
-    pcmTabletStep:[.5,1],
-    tabletStep:[.5,1],
-    augmentinCustomFrequency:[2,3]
-  };
 
-  Object.entries(allowed).forEach(([key,values])=>{
+  Object.entries(CONFIG_ALLOWED).forEach(([key,values])=>{
     const value=Number(candidate[key]);
     if(values.includes(value)) config[key]=value;
   });
@@ -2206,8 +2029,9 @@ function validateConfig(candidate={}){
 
 function validateSaved(saved){
   const clean=freshState();
+  if(!saved||typeof saved!=='object') return clean;
 
-  if(saved.patient){
+  if(saved.patient&&typeof saved.patient==='object'){
     Object.keys(clean.patient).forEach(key=>{
       const value=saved.patient[key];
       if(typeof value==='string'||typeof value==='number'){
@@ -2231,15 +2055,17 @@ function validateSaved(saved){
 
   if(PCM_FORMS.some(item=>item.id===saved.pcmForm)){
     clean.pcmForm=saved.pcmForm;
+    clean.pcmTouched=saved.pcmTouched===true;
   }
-  clean.pcmTouched=saved.pcmTouched===true;
 
   if(['drugs','growth','pregwheel'].includes(saved.activeTab)){
     clean.activeTab=saved.activeTab;
   }
+
   if(CATEGORIES.includes(saved.category)){
     clean.category=saved.category;
   }
+
   if(typeof saved.search==='string'){
     clean.search=saved.search.slice(0,300);
   }
@@ -2257,8 +2083,11 @@ function validateSaved(saved){
 }
 
 function migrateLegacy(saved){
+  if(!saved||typeof saved!=='object') return freshState();
+
   const legacySettings=saved.v3||saved.v2||{};
-  const migrated={
+
+  return validateSaved({
     patient:{
       wt:saved.wt??'',
       year:saved.dy??'',
@@ -2268,9 +2097,12 @@ function migrateLegacy(saved){
       temperature:saved.tf??''
     },
     config:legacySettings.config||legacySettings,
+
+    // Do not reinterpret historical array indices after deletions.
     forms:{},
-    pcmForm:PCM_FORMS[saved.pcmIdx]?.id,
-    pcmTouched:legacySettings.pcmTouched??(saved.pcmIdx!==undefined),
+    pcmForm:'pcm-250-liquid',
+    pcmTouched:false,
+
     activeTab:legacySettings.activeTab,
     category:legacySettings.selectedCat,
     search:legacySettings.drugSearch,
@@ -2278,22 +2110,7 @@ function migrateLegacy(saved){
     dateKind:legacySettings.pregnancyDateKind,
     scanWeeks:legacySettings.scanGAWeeks,
     scanDays:legacySettings.scanGADays
-  };
-
-  const touched=Array.isArray(legacySettings.touched)
-    ? new Set(legacySettings.touched):null;
-
-  DRUGS.forEach((drug,index)=>{
-    const key='drug_'+index;
-    const selected=saved.fs?.[key];
-
-    if(touched&&!touched.has(key)) return;
-    if(Number.isInteger(selected)&&drug.forms[selected]){
-      migrated.forms[drug.id]=drug.forms[selected].id;
-    }
   });
-
-  return validateSaved(migrated);
 }
 
 function loadState(){
@@ -2303,12 +2120,12 @@ function loadState(){
       state=validateSaved(current);
       return;
     }
+  }catch(error){}
 
+  try{
     const legacy=JSON.parse(localStorage.getItem(LEGACY_KEY));
     if(legacy) state=migrateLegacy(legacy);
-  }catch(error){
-    /* Malformed or unavailable storage does not block the calculator. */
-  }
+  }catch(error){}
 }
 
 function saveState(){
@@ -2324,9 +2141,8 @@ function scheduleSave(){
   saveTimer=setTimeout(saveState,100);
 }
 
-
 /* ============================================================
-   7. RENDERING
+   RENDERING
    ============================================================ */
 
 function optionHTML(value,label,selected){
@@ -2396,6 +2212,10 @@ function renderTabs(){
   $('mainPanel').setAttribute(
     'aria-labelledby','tab-'+state.activeTab
   );
+
+  $('dateLabel').textContent=state.dateKind==='DOB'
+    ? 'DOB / Date'
+    : state.dateKind==='SCAN'?'Scan Date':state.dateKind;
 }
 
 function renderInfo(patient){
@@ -2446,12 +2266,13 @@ function renderInfo(patient){
 
   $('infoBar').innerHTML=chips.join('');
 }
+
 function pcmMatchesFilters(){
   const search=state.search.trim().toLowerCase();
-
   const text=(
     'Paracetamol Panadol Analgesics '+
-    'Include all paracetamol-containing products in the daily total.'
+    'Include all paracetamol-containing products in the daily total. '+
+    PCM_FORMS.map(item=>item.l).join(' ')
   ).toLowerCase();
 
   return (
@@ -2459,10 +2280,13 @@ function pcmMatchesFilters(){
     (!search||text.includes(search))
   );
 }
+
 function renderPCM(patient){
   if(!pcmMatchesFilters()) return '';
+
   const formulation=pcmFormFor(patient);
   const result=calculatePCM(patient,state.config,formulation);
+  const isSR=formulation.release==='SR';
 
   const formSelect=selectHTML(
     'pcmForm',
@@ -2473,7 +2297,7 @@ function renderPCM(patient){
 
   let options='';
 
-  if(formulation.t!=='supp'){
+  if(formulation.t!=='supp'&&!isSR){
     options+=`
       <label class="inline-label" for="pcmTarget">Target</label>
       ${configSelect('pcmTarget','pcmTarget',[
@@ -2481,7 +2305,6 @@ function renderPCM(patient){
         [12.5,'12.5 mg/kg/dose'],
         [15,'15 mg/kg/dose']
       ])}
-
       <label class="inline-label" for="pcmDaily">Daily profile</label>
       ${configSelect('pcmDaily','pcmDaily',[
         [60,'60 mg/kg/day; max 4 doses'],
@@ -2496,7 +2319,7 @@ function renderPCM(patient){
         [.5,'0.5 mL'],
         [.1,'0.1 mL']
       ])}`;
-  }else if(formulation.t==='tab'){
+  }else if(formulation.t==='tab'&&!isSR){
     options+=`
       <label class="inline-label" for="pcmTabletStep">
         Tablet increment
@@ -2513,7 +2336,17 @@ function renderPCM(patient){
   let doseNotes='';
   let frequencyNotes='';
 
-  if(result?.neonatal){
+  if(result?.sustainedRelease){
+    doseNotes=warning(
+      'SR 665 mg: automatic dosing is not configured. '+
+      'Confirm the exact product label and age eligibility.'
+    );
+
+    frequencyNotes=warning(
+      'Do not use the immediate-release Q4–6H schedule. '+
+      'Do not split or crush unless expressly permitted by the product label.'
+    );
+  }else if(result?.neonatal){
     doseNotes=warning(
       'Neonatal dosing requires a separate gestation/PMA profile.'
     );
@@ -2555,9 +2388,12 @@ function renderPCM(patient){
   }
 
   return `
-    <tr>
+    <tr${isSR?' class="age-warn"':''}>
       <td>
-        <div class="drug-name">Paracetamol (Panadol)</div>
+        <div class="drug-name">
+          Paracetamol (Panadol)
+          ${isSR?'<span class="age-badge">CHECK SR</span>':''}
+        </div>
         <div class="drug-note">
           Analgesics · Include all paracetamol-containing products
           in the daily total.
@@ -2567,7 +2403,12 @@ function renderPCM(patient){
       <td>
         <div class="form-stack">
           ${formSelect}
-
+          ${formulation.bottleMl?`
+            <span class="calc-note">
+              Bottle size: ${num(formulation.bottleMl)} mL.
+              Dose is calculated from concentration, not bottle size.
+            </span>
+          `:''}
           ${options?`
             <details class="sources" style="margin-top:0">
               <summary>Dose options</summary>
@@ -2579,17 +2420,9 @@ function renderPCM(patient){
         </div>
       </td>
 
-      <td class="dose-val">
-        ${dose}
-        ${doseNotes}
-      </td>
-
+      <td class="dose-val">${dose}${doseNotes}</td>
       <td class="vol-val">${volume}</td>
-
-      <td class="freq-val">
-        ${frequency}
-        ${frequencyNotes}
-      </td>
+      <td class="freq-val">${frequency}${frequencyNotes}</td>
     </tr>`;
 }
 
@@ -2607,7 +2440,6 @@ function augmentinControls(){
         type="number" min="1" max="200" step="0.1"
         value="${state.config.augmentinCustomDaily}"
         data-config="augmentinCustomDaily">
-
       ${configSelect(
         'augmentinCustomFrequency','augmentinCustomFrequency',
         [[2,'BD'],[3,'TDS']]
@@ -2619,6 +2451,7 @@ function augmentinControls(){
 
 function renderDrugRows(patient){
   const search=state.search.trim().toLowerCase();
+
   const drugs=DRUGS.filter(drug=>
     (state.category==='All'||drug.cat===state.category)&&
     (!search||(
@@ -2626,11 +2459,11 @@ function renderDrugRows(patient){
     ).toLowerCase().includes(search))
   );
 
-if(!drugs.length){
-  return pcmMatchesFilters()
-    ? ''
-    : '<tr><td colspan="5" class="empty">No matching drugs.</td></tr>';
-}
+  if(!drugs.length){
+    return pcmMatchesFilters()
+      ? ''
+      : '<tr><td colspan="5" class="empty">No matching drugs.</td></tr>';
+  }
 
   return drugs.map(drug=>{
     const formulation=selectedForm(drug,patient);
@@ -2663,21 +2496,20 @@ if(!drugs.length){
             ${esc(drug.cat)} · ${esc(drug.note)}
           </div>
         </td>
-
         <td>
           <div class="form-stack">
             ${formulationHTML}
             ${drug.id==='augmentin'?augmentinControls():''}
           </div>
         </td>
-
         <td class="dose-val">
           ${result.html?result.dose:esc(result.dose)}
           ${result.notes.map(note).join('')}
           ${[...new Set(flags)].map(warning).join('')}
         </td>
-
-        <td class="vol-val">${result.html?result.vol:esc(result.vol)}</td>
+        <td class="vol-val">
+          ${result.html?result.vol:esc(result.vol)}
+        </td>
         <td class="freq-val">${esc(result.freq)}</td>
       </tr>`;
   }).join('');
@@ -2704,13 +2536,31 @@ function referencesHTML(){
         Configured local profiles retain supplied formulary settings;
         not all product labels have been independently revalidated.
         Solid-dose equivalents are not instructions to divide capsules
-        or suppositories.
+        or suppositories. Half-tablet settings apply only to products
+        confirmed suitable for division.
+      </div>
+      <div>
+        Paracetamol SR 665 mg is listed for availability only:
+        no automatic SR dose or interval is configured.
+        The two 250 mg/5 mL suspensions have the same concentration
+        but different bottle sizes.
+      </div>
+      <div>
+        Patient inputs are stored locally in this browser.
+        Clear removes the calculator's saved patient data.
       </div>
     </details>`;
 }
 
 function renderDrugs(patient){
   $('mainPanel').innerHTML=`
+    <div class="clinical-notice">
+      Clinical calculation aid using supplied profiles.
+      Verify indication, age, product label, contraindications
+      and renal/hepatic adjustments before prescribing.
+      Age warnings do not automatically block dose display.
+    </div>
+
     <div class="toolbar">
       <input id="drugSearchInput" type="search"
         class="search-input"
@@ -2745,18 +2595,18 @@ function renderDrugs(patient){
             <th>Frequency</th>
           </tr>
         </thead>
-
-        <tbody id="pcmRow">
-          ${renderPCM(patient)}
-        </tbody>
-
-        <tbody id="drugRows">
-          ${renderDrugRows(patient)}
-        </tbody>
+        <tbody id="pcmRow">${renderPCM(patient)}</tbody>
+        <tbody id="drugRows">${renderDrugRows(patient)}</tbody>
       </table>
     </div>
 
     ${referencesHTML()}`;
+}
+
+function refreshDrugRows(){
+  const patient=patientContext();
+  $('pcmRow').innerHTML=renderPCM(patient);
+  $('drugRows').innerHTML=renderDrugRows(patient);
 }
 
 function buildGrowthSVG(patient){
@@ -2766,8 +2616,6 @@ function buildGrowthSVG(patient){
   const age=patient.age?.months??null;
 
   const W=1000,H=420,L=58,R=20,T=18,B=48;
-  const minY=0;
-
   let maxY=state.growthZoom==='toddler'?20:100;
 
   if(patient.wt&&age!==null&&age<=maxX){
@@ -2775,7 +2623,7 @@ function buildGrowthSVG(patient){
   }
 
   const x=value=>L+value/maxX*(W-L-R);
-  const y=value=>T+(maxY-value)/(maxY-minY)*(H-T-B);
+  const y=value=>T+(maxY-value)/maxY*(H-T-B);
   const labelColour=document.body.classList.contains('dark')
     ? '#a0aec0':'#64748b';
 
@@ -2887,7 +2735,6 @@ function renderGrowth(patient){
 
       <div class="chart-card">
         <div class="chart-box">${buildGrowthSVG(patient)}</div>
-
         <div class="chart-legend">
           ${GROWTH_PCTS.map((percentile,index)=>`
             <span class="legend-item">
@@ -2900,7 +2747,8 @@ function renderGrowth(patient){
       </div>
 
       <div class="result-card">
-        <strong>Patient:</strong> ${patient.wt?num(patient.wt)+' kg':'—'} ·
+        <strong>Patient:</strong>
+        ${patient.wt?num(patient.wt)+' kg':'—'} ·
         <strong>Age:</strong> ${ageText(patient.age)} ·
         <strong>Sex:</strong> ${patient.gender==='M'?'Male':'Female'} ·
         <strong>Estimated weight percentile:</strong>
@@ -2910,9 +2758,14 @@ function renderGrowth(patient){
       <div class="calc-note">
         Reference: supplied growth dataset; source not specified.
         Linear interpolation; no extrapolation beyond 18 years.
+        Dataset validity must be confirmed before clinical use.
       </div>
     </div>`;
 }
+
+/* ============================================================
+   PREGNANCY
+   ============================================================ */
 
 function gaText(days){
   return days<0?'—':Math.floor(days/7)+'w '+days%7+'d';
@@ -2986,7 +2839,9 @@ function pregnancyResult(patient){
 function renderPregnancy(patient){
   $('mainPanel').innerHTML=`
     <div class="date-kind-box">
-      <label class="hdr-label" for="pregnancyDateKind">Header date is</label>
+      <label class="hdr-label" for="pregnancyDateKind">
+        Header date is
+      </label>
 
       <select id="pregnancyDateKind" class="hdr-select">
         ${[
@@ -3041,21 +2896,11 @@ function render(){
   });
 }
 
-
 /* ============================================================
-   8. EVENTS AND CLIPBOARD
+   EVENTS
    ============================================================ */
 
 function setConfig(key,raw){
-  const allowed={
-    pcmTarget:[10,12.5,15],
-    pcmStep:[.1,.5],
-    pcmDaily:[60,75],
-    pcmTabletStep:[.5,1],
-    tabletStep:[.5,1],
-    augmentinCustomFrequency:[2,3]
-  };
-
   if(key==='augmentinProfile'){
     if(!AUGMENTIN_PROFILES.some(([value])=>value===raw)) return false;
     state.config[key]=raw;
@@ -3070,7 +2915,7 @@ function setConfig(key,raw){
     return true;
   }
 
-  if(!allowed[key]?.includes(value)) return false;
+  if(!CONFIG_ALLOWED[key]?.includes(value)) return false;
   state.config[key]=value;
   return true;
 }
@@ -3091,57 +2936,6 @@ function clearAll(){
   }catch(error){}
 
   $('wt').focus();
-}
-
-async function copyPCM(){
-  const patient=patientContext();
-  const formulation=pcmFormFor(patient);
-  const result=calculatePCM(patient,state.config,formulation);
-  if(!result?.copyable) return;
-
-  const text=[
-    'Paracetamol '+result.form.l,
-    'Weight: '+num(result.wt)+' kg',
-    (result.rectal?'Rectal':'Oral')+': '+result.amountText+
-      ' ('+num(result.dose)+' mg) per dose as required.',
-    'Minimum interval: '+result.interval+' hours.',
-    'Maximum '+result.maximumDoses+' doses in any rolling 24 hours.',
-    'Total paracetamol from all sources must not exceed '+
-      num(result.dailyMaximum)+' mg in 24 hours.'
-  ].join('\n');
-
-  try{
-    await navigator.clipboard.writeText(text);
-    if($('copyStatus')) $('copyStatus').textContent='Copied.';
-    return;
-  }catch(error){}
-
-  const field=document.createElement('textarea');
-  field.value=text;
-  field.style.position='fixed';
-  field.style.left='-9999px';
-  document.body.append(field);
-  field.select();
-
-  let copied=false;
-  try{copied=document.execCommand('copy')}catch(error){}
-  field.remove();
-
-  const status=$('copyStatus');
-  if(!status) return;
-
-  status.textContent=copied?'Copied.':'Copy manually:';
-
-  if(!copied){
-    const output=document.createElement('textarea');
-    output.value=text;
-    output.rows=6;
-    output.className='copy-fallback';
-    output.setAttribute('aria-label','Paracetamol instructions');
-    status.append(output);
-    output.focus();
-    output.select();
-  }
 }
 
 function installEvents(){
@@ -3195,8 +2989,11 @@ function installEvents(){
     if(current<0) return;
 
     let next=null;
+
     if(event.key==='ArrowRight') next=(current+1)%buttons.length;
-    if(event.key==='ArrowLeft') next=(current-1+buttons.length)%buttons.length;
+    if(event.key==='ArrowLeft'){
+      next=(current-1+buttons.length)%buttons.length;
+    }
     if(event.key==='Home') next=0;
     if(event.key==='End') next=buttons.length-1;
 
@@ -3212,16 +3009,12 @@ function installEvents(){
   $('mainPanel').addEventListener('input',event=>{
     const target=event.target;
 
-if(target.id==='drugSearchInput'){
-  state.search=target.value;
-
-  const patient=patientContext();
-  $('pcmRow').innerHTML=renderPCM(patient);
-  $('drugRows').innerHTML=renderDrugRows(patient);
-
-  scheduleSave();
-  return;
-}
+    if(target.id==='drugSearchInput'){
+      state.search=target.value;
+      refreshDrugRows();
+      scheduleSave();
+      return;
+    }
 
     if(target.id==='scanWeeks'||target.id==='scanDays'){
       state[target.id]=target.value;
@@ -3263,16 +3056,12 @@ if(target.id==='drugSearchInput'){
       return;
     }
 
-if(target.id==='categorySelect'){
-  state.category=target.value;
-
-  const patient=patientContext();
-  $('pcmRow').innerHTML=renderPCM(patient);
-  $('drugRows').innerHTML=renderDrugRows(patient);
-
-  scheduleSave();
-  return;
-}
+    if(target.id==='categorySelect'){
+      state.category=target.value;
+      refreshDrugRows();
+      scheduleSave();
+      return;
+    }
 
     if(target.id==='growthGender'){
       state.patient.gender=target.value;
@@ -3298,21 +3087,15 @@ if(target.id==='categorySelect'){
       render();
       scheduleSave();
     }
-
-    if(button.dataset.action==='copy-pcm'){
-      copyPCM();
-    }
   });
 
   window.addEventListener('pageshow',render);
 }
 
-
 /* ============================================================
-   9. REGRESSION TESTS AND INITIALISATION
-
+   REGRESSION TESTS
+   Tests are included but not claimed to have been executed.
    Browser console: runPaedTests()
-   Tests are available but are not claimed to have been executed.
    ============================================================ */
 
 function runPaedTests(){
@@ -3330,7 +3113,9 @@ function runPaedTests(){
 
   function testDrug(id,wt,months,formId=null){
     const drug=DRUG_MAP.get(id);
-    const formulation=drug.forms.find(item=>item.id===formId)||drug.forms[0];
+    const formulation=drug.forms.find(item=>item.id===formId)
+      ||drug.forms[0];
+
     return calculateDrug(
       drug,formulation,testPatient(wt,months),DEFAULT_CONFIG
     );
@@ -3398,9 +3183,12 @@ function runPaedTests(){
     testDrug('hyoscine',20,96,'hyo-im').dose==='IM protocol not configured'
   );
 
-  const capsuleDrug=DRUG_MAP.get('mefenamic');
   const capsuleResult=packDose(
-    capsuleDrug,capsuleDrug.forms[0],125,DEFAULT_CONFIG,{fixed:true}
+    {freq:'TEST ONLY'},
+    form('test-capsule','Test capsule 250 mg',250,'cap'),
+    125,
+    DEFAULT_CONFIG,
+    {fixed:true}
   );
 
   check(
@@ -3420,7 +3208,9 @@ function runPaedTests(){
   check('PCM 60 profile max 4 doses',pcm.maximumDoses===4);
 
   const neonatal=calculatePCM(
-    testPatient(3,0,10),DEFAULT_CONFIG,PCM_FORMS[0]
+    testPatient(3,0,10),
+    DEFAULT_CONFIG,
+    PCM_FORMS.find(item=>item.id==='pcm-120-liquid')
   );
 
   check(
@@ -3450,11 +3240,134 @@ function runPaedTests(){
     )
   );
 
+  check(
+    'PCM has exactly seven preparations',
+    PCM_FORMS.length===7
+  );
+
+  check(
+    'Unique PCM form IDs',
+    new Set(PCM_FORMS.map(item=>item.id)).size===PCM_FORMS.length
+  );
+
+  check(
+    'PCM 120mg/5mL concentration = 24mg/mL',
+    PCM_FORMS.find(item=>item.id==='pcm-120-liquid')?.c===24
+  );
+
+  check(
+    'PCM 250mg/5mL has both bottle sizes',
+    [60,120].every(size=>
+      PCM_FORMS.some(item=>
+        item.t==='syr'&&item.c===50&&item.bottleMl===size
+      )
+    )
+  );
+
+  const liquid120=calculatePCM(
+    testPatient(16,48),
+    DEFAULT_CONFIG,
+    PCM_FORMS.find(item=>item.id==='pcm-120-liquid')
+  );
+
+  check(
+    'PCM 120mg/5mL: 16kg target = 240mg / 10mL',
+    Math.abs(liquid120.dose-240)<1e-8&&
+    Math.abs(liquid120.amount-10)<1e-8
+  );
+
+  const bottle120=calculatePCM(
+    testPatient(20,72),
+    DEFAULT_CONFIG,
+    PCM_FORMS.find(item=>item.id==='pcm-250-liquid-120')
+  );
+
+  check(
+    'Bottle size does not change dose',
+    bottle120.dose===pcm.dose&&bottle120.amount===pcm.amount
+  );
+
+  const sr=calculatePCM(
+    testPatient(50,180),
+    DEFAULT_CONFIG,
+    PCM_FORMS.find(item=>item.id==='pcm-665-sr')
+  );
+
+  check(
+    'PCM SR does not inherit immediate-release dosing',
+    sr.sustainedRelease===true&&
+    sr.copyable===false&&
+    sr.dose===undefined&&
+    sr.frequency===undefined
+  );
+
+  check(
+    'Augmentin has five preparations',
+    DRUG_MAP.get('augmentin').forms.length===5
+  );
+
+  check(
+    'Augmentin ES preparation removed',
+    !DRUG_MAP.get('augmentin').forms.some(item=>item.id==='aug-600')
+  );
+
+  check(
+    'Requested drugs removed',
+    [
+      'mefenamic','diclofenac','carbocisteine',
+      'hydroxyzine','promethazine','famotidine',
+      'domperidone','dimeticone','macrogol'
+    ].every(id=>!DRUG_MAP.has(id))
+  );
+
+  const invalidSaved=validateSaved({
+    pcmForm:'pcm-125-liquid',
+    pcmTouched:true,
+    forms:{augmentin:'aug-600'}
+  });
+
+  check(
+    'Removed saved preparations are discarded',
+    invalidSaved.pcmTouched===false&&
+    invalidSaved.forms.augmentin===undefined
+  );
+
+  const validSaved=validateSaved({
+    pcmForm:'pcm-250-liquid-120',
+    pcmTouched:true,
+    forms:{augmentin:'aug-400'}
+  });
+
+  check(
+    'Valid stable-ID selections are retained',
+    validSaved.pcmForm==='pcm-250-liquid-120'&&
+    validSaved.pcmTouched===true&&
+    validSaved.forms.augmentin==='aug-400'
+  );
+
+  const legacy=migrateLegacy({
+    wt:'20',
+    pcmIdx:0,
+    fs:{drug_0:1},
+    v3:{pcmTouched:true}
+  });
+
+  check(
+    'Legacy array indices are not reinterpreted',
+    legacy.patient.wt==='20'&&
+    legacy.pcmTouched===false&&
+    Object.keys(legacy.forms).length===0
+  );
+
   console.table(tests);
   return tests;
 }
 
 window.runPaedTests=runPaedTests;
+
+/* ============================================================
+   INITIALISATION
+   ============================================================ */
 
 loadState();
 syncPatientInputs();
