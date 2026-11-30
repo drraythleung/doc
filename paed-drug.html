@@ -2446,8 +2446,21 @@ function renderInfo(patient){
 
   $('infoBar').innerHTML=chips.join('');
 }
+function pcmMatchesFilters(){
+  const search=state.search.trim().toLowerCase();
 
+  const text=(
+    'Paracetamol Panadol Analgesics '+
+    'Include all paracetamol-containing products in the daily total.'
+  ).toLowerCase();
+
+  return (
+    (state.category==='All'||state.category==='Analgesics')&&
+    (!search||text.includes(search))
+  );
+}
 function renderPCM(patient){
+  if(!pcmMatchesFilters()) return '';
   const formulation=pcmFormFor(patient);
   const result=calculatePCM(patient,state.config,formulation);
 
@@ -2613,9 +2626,11 @@ function renderDrugRows(patient){
     ).toLowerCase().includes(search))
   );
 
-  if(!drugs.length){
-    return '<tr><td colspan="5" class="empty">No matching drugs.</td></tr>';
-  }
+if(!drugs.length){
+  return pcmMatchesFilters()
+    ? ''
+    : '<tr><td colspan="5" class="empty">No matching drugs.</td></tr>';
+}
 
   return drugs.map(drug=>{
     const formulation=selectedForm(drug,patient);
@@ -3197,12 +3212,16 @@ function installEvents(){
   $('mainPanel').addEventListener('input',event=>{
     const target=event.target;
 
-    if(target.id==='drugSearchInput'){
-      state.search=target.value;
-      $('drugRows').innerHTML=renderDrugRows(patientContext());
-      scheduleSave();
-      return;
-    }
+if(target.id==='drugSearchInput'){
+  state.search=target.value;
+
+  const patient=patientContext();
+  $('pcmRow').innerHTML=renderPCM(patient);
+  $('drugRows').innerHTML=renderDrugRows(patient);
+
+  scheduleSave();
+  return;
+}
 
     if(target.id==='scanWeeks'||target.id==='scanDays'){
       state[target.id]=target.value;
@@ -3244,12 +3263,16 @@ function installEvents(){
       return;
     }
 
-    if(target.id==='categorySelect'){
-      state.category=target.value;
-      $('drugRows').innerHTML=renderDrugRows(patientContext());
-      scheduleSave();
-      return;
-    }
+if(target.id==='categorySelect'){
+  state.category=target.value;
+
+  const patient=patientContext();
+  $('pcmRow').innerHTML=renderPCM(patient);
+  $('drugRows').innerHTML=renderDrugRows(patient);
+
+  scheduleSave();
+  return;
+}
 
     if(target.id==='growthGender'){
       state.patient.gender=target.value;
