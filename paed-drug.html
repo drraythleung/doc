@@ -3365,6 +3365,1133 @@ function runPaedTests(){
 
 window.runPaedTests=runPaedTests;
 
+  /* ============================================================
+   UPDATE: PANADOL / AUGMENTIN / AZITHROMYCIN
+   Paste immediately BEFORE the INITIALISATION section.
+
+   Existing function bindings are intentionally replaced here.
+   ============================================================ */
+
+/* ---------- Updated defaults and available profiles ---------- */
+
+Object.assign(DEFAULT_CONFIG,{
+  pcmTarget:12.5,
+  pcmDaily:75,
+  augmentinProfile:'auto'
+});
+
+AUGMENTIN_PROFILES.splice(
+  0,
+  AUGMENTIN_PROFILES.length,
+  ['auto','AUTO'],
+  ['standard','45 mg/kg/day'],
+  ['high','90 mg/kg/day']
+);
+
+const updatedAzithromycin=DRUG_MAP.get('azithromycin');
+
+Object.assign(updatedAzithromycin,{
+  freq:'DAILY × 3 days',
+  note:
+    '3-day regimen: 10 mg/kg once daily for 3 days; '+
+    'max 500 mg/dose. Verify indication-specific regimen.'
+});
+
+/* ---------- Augmentin: three selectable dosing profiles ---------- */
+
+/*
+ * AUTO retains formulation-specific logic:
+ * - 125/31.25 suspension: 20–60 mg/kg/day TDS.
+ * - 400/57 suspension: 45 mg/kg/day BD.
+ * - 875/125 tablet: adult regimen when weight ≥40 kg.
+ * - 500/125 tablet: adult TDS regimen when weight ≥40 kg;
+ *   otherwise the 4:1 profile.
+ * - 250/125 tablet: requires a suitable alternative formulation
+ *   for paediatric automatic dosing.
+ *
+ * Explicit 45 / 90 settings are expressed as amoxicillin.
+ */
+augmentinPlan=function(formulation,wt,config){
+  const profile=config.augmentinProfile;
+
+  if(profile==='standard'){
+    return {
+      low:45*wt/2,
+      high:45*wt/2,
+      count:2,
+      label:'45 mg/kg/day, divided BD',
+      max:875
+    };
+  }
+
+  if(profile==='high'){
+    return {
+      low:90*wt/2,
+      high:90*wt/2,
+      count:2,
+      label:'90 mg/kg/day, divided BD',
+      max:2000,
+      highDose:true
+    };
+  }
+
+  switch(formulation.id){
+    case 'aug-125':
+      return {
+        low:20*wt/3,
+        high:60*wt/3,
+        count:3,
+        label:'AUTO → 4:1 formulation: 20–60 mg/kg/day TDS',
+        max:wt>=40?500:800
+      };
+
+    case 'aug-400':
+      return {
+        low:45*wt/2,
+        high:45*wt/2,
+        count:2,
+        label:'AUTO → 400/57 formulation: 45 mg/kg/day BD',
+        max:875
+      };
+
+    case 'aug-875':
+      return wt>=40
+        ? {
+            low:875,
+            high:875,
+            count:2,
+            label:'AUTO → ≥40 kg: 875/125 mg BD',
+            clavPerDose:125,
+            max:875
+          }
+        : {
+            low:45*wt/2,
+            high:45*wt/2,
+            count:2,
+            label:'AUTO → <40 kg: 45 mg/kg/day BD',
+            max:875
+          };
+
+    case 'aug-500':
+      return wt>=40
+        ? {
+            low:500,
+            high:500,
+            count:3,
+            label:'AUTO → ≥40 kg: 500/125 mg TDS',
+            clavPerDose:125,
+            max:500
+          }
+        : {
+            low:20*wt/3,
+            high:60*wt/3,
+            count:3,
+            label:'AUTO → 4:1 formulation: 20–60 mg/kg/day TDS',
+            max:800
+          };
+
+    case 'aug-250':
+      if(wt>=40){
+        return {
+          low:500,
+          high:500,
+          count:3,
+          label:'AUTO → adult amoxicillin target 500 mg TDS',
+          clavPerDose:125,
+          max:500
+        };
+      }
+
+      return {
+        blocked:true,
+        label:'AUTO: select a suitable paediatric formulation.',
+        reason:
+          '250/125 mg tablets have a different clavulanate ratio. '+
+          'Do not automatically substitute them for paediatric suspension.'
+      };
+
+    default:
+      return {
+        blocked:true,
+        label:'Select a supported formulation.',
+        reason:'No formulation-specific AUTO rule is available.'
+      };
+  }
+};
+
+calculateAugmentin=function(formulation,patient,config){
+  const plan=augmentinPlan(formulation,patient.wt,config);
+
+  if(plan.blocked){
+    return directResult(
+      'Select another formulation',
+      '—',
+      '—',
+      [plan.label],
+      [plan.reason]
+    );
+  }
+
+  const low=Math.min(plan.low,plan.max);
+  const high=Math.min(plan.high,plan.max);
+
+  const amountLow=low/formulation.c;
+  const amountHigh=high/formulation.c;
+
+  const clavLow=amountLow*formulation.clav;
+  const clavHigh=amountHigh*formulation.clav;
+
+  const notes=[
+    plan.label+'.',
+    'Actual amoxicillin: '+range(
+      low*plan.count/patient.wt,
+      high*plan.count/patient.wt,
+      'mg/kg/day'
+    )+'.',
+    'Clavulanate: '+range(clavLow,clavHigh,'mg/dose')+
+      '; '+range(
+        clavLow*plan.count/patient.wt,
+        clavHigh*plan.count/patient.wt,
+        'mg/kg/day'
+      )+'.'
+  ];
+
+  const flags=[];
+
+  if(plan.highDose){
+    flags.push(
+      'The preferred high-dose 14:1 preparation is not in this '+
+      'formulary. The selected product is not automatically an '+
+      'equivalent substitute. Verify formulation, dose limits '+
+      'and clavulanate exposure.'
+    );
+  }
+
+  if(plan.high>plan.max){
+    notes.push(
+      'Configured amoxicillin limit: '+num(plan.max)+' mg/dose.'
+    );
+  }
+
+  if(
+    plan.clavPerDose&&
+    (
+      Math.abs(clavLow-plan.clavPerDose)>.1||
+      Math.abs(clavHigh-plan.clavPerDose)>.1
+    )
+  ){
+    flags.push(
+      'Selected product does not reproduce clavulanate '+
+      num(plan.clavPerDose)+' mg/dose. Use the appropriate strength; '+
+      'do not substitute tablets solely by amoxicillin content.'
+    );
+  }
+
+  if(formulation.t==='tab'){
+    notes.push(
+      'Tablet quantities are calculated equivalents, not instructions '+
+      'to divide an unsuitable tablet.'
+    );
+  }
+
+  return directResult(
+    range(low,high,'mg amoxicillin'),
+    range(
+      amountLow,
+      amountHigh,
+      formulation.t==='syr'?'mL':'tablet equivalents'
+    ),
+    plan.count===2?'BD':'TDS',
+    notes,
+    flags
+  );
+};
+
+augmentinControls=function(){
+  return configSelect(
+    'augmentinProfile',
+    'augmentinProfile',
+    AUGMENTIN_PROFILES
+  );
+};
+
+/* ---------- Azithromycin: actual three-day calculation ---------- */
+
+const calculateDrugBeforeThreeDayUpdate=calculateDrug;
+
+calculateDrug=function(drug,formulation,patient,config){
+  if(drug.rule!=='azithromycin'){
+    return calculateDrugBeforeThreeDayUpdate(
+      drug,formulation,patient,config
+    );
+  }
+
+  if(!patient.wt){
+    return emptyResult('DAILY × 3 days');
+  }
+
+  /*
+   * Fixed calculated target:
+   * 10 mg/kg once daily, max 500 mg, for three days.
+   * Do not silently round outside the exact target.
+   * An unachievable tablet quantity remains an equivalent.
+   */
+  const target=Math.min(10*patient.wt,500);
+
+  const result=packDose(
+    drug,
+    formulation,
+    target,
+    config,
+    {
+      fixed:true,
+      max:500,
+      freq:'DAILY × 3 days',
+      notes:[
+        '3-day regimen: the same dose on Days 1–3.',
+        'Calculated course total: '+num(target*3)+' mg.',
+        formulation.t==='syr'
+          ? 'Calculated course volume: '+
+            num(target*3/formulation.c)+' mL.'
+          : 'Calculated course quantity: '+
+            num(target*3/formulation.c)+' tablet equivalents.',
+        'Verify that this 3-day regimen is appropriate for the indication.'
+      ]
+    }
+  );
+
+  result.courseDays=3;
+  result.courseDose=target*3;
+  result.courseAmount=target*3/formulation.c;
+
+  return result;
+};
+
+/* ---------- Paracetamol: immediate release and separate SR ---------- */
+
+calculatePCM=function(patient,config,formulation){
+  if(!patient.wt) return null;
+
+  const wt=patient.wt;
+
+  if(formulation.release==='SR'){
+    if(patient.age&&patient.age.months<144){
+      return {
+        form:formulation,
+        sustainedRelease:true,
+        blocked:true,
+        copyable:false,
+        reason:'SR 665 mg is not recommended below 12 years.'
+      };
+    }
+
+    const amount=2;
+    const dose=amount*formulation.c;
+
+    return {
+      form:formulation,
+      sustainedRelease:true,
+      blocked:false,
+      wt,
+      amount,
+      dose,
+      interval:6,
+      maximumDoses:3,
+      maximumTablets:6,
+      dailyMaximum:6*formulation.c,
+      frequency:'TDS PRN; 6–8h apart',
+      ageUnconfirmed:!patient.age,
+      copyable:Boolean(patient.age)
+    };
+  }
+
+  if(patient.age&&patient.age.days<28){
+    return {
+      form:formulation,
+      neonatal:true,
+      copyable:false
+    };
+  }
+
+  const rectal=formulation.t==='supp';
+  const dailyRate=rectal?60:config.pcmDaily;
+  const dailyMaximum=Math.min(dailyRate*wt,4000);
+
+  const low=Math.min((rectal?15:10)*wt,1000);
+  const high=Math.min(
+    (rectal?20:15)*wt,
+    1000,
+    dailyMaximum
+  );
+
+  const target=Math.min(
+    (rectal?15:config.pcmTarget)*wt,
+    high
+  );
+
+  const step=formulation.t==='syr'
+    ? config.pcmStep
+    : formulation.t==='tab'
+      ? config.pcmTabletStep
+      : 1;
+
+  /*
+   * For the 12.5 mg/kg preset, do not round above the target:
+   * rounding up can make six doses exceed 75 mg/kg/day.
+   *
+   * If no suitable unit exists, display a calculated equivalent,
+   * not an instruction to split a capsule/suppository.
+   */
+  const roundingHigh=(
+    !rectal&&config.pcmTarget===12.5
+  )?Math.min(high,target):high;
+
+  const amount=nearestInRange(
+    target/formulation.c,
+    low/formulation.c,
+    roundingHigh/formulation.c,
+    step
+  );
+
+  const dose=amount===null
+    ? target
+    : Number((amount*formulation.c).toFixed(9));
+
+  const interval=rectal?6:4;
+
+  /*
+   * The 75 mg/kg/day profile may allow up to six doses.
+   * The actual dose and absolute daily cap still determine
+   * the permitted number.
+   */
+  const profileDoseLimit=rectal||dailyRate===60?4:6;
+
+  const maximumDoses=Math.max(
+    0,
+    Math.min(
+      profileDoseLimit,
+      Math.floor(24/interval),
+      Math.floor((dailyMaximum+1e-8)/dose)
+    )
+  );
+
+  return {
+    form:formulation,
+    wt,
+    rectal,
+    low,
+    high,
+    target,
+    amount,
+    dose,
+    dailyRate,
+    dailyMaximum,
+    interval,
+    maximumDoses,
+    copyable:amount!==null,
+    amountText:amount===null
+      ? equivalentText(formulation,dose)
+      : unitLabel(amount,formulation.t),
+    frequency:rectal
+      ? 'Q6H PRN'
+      : config.pcmTarget===12.5
+        ? 'Q4H PRN'
+        : 'Q4–6H PRN'
+  };
+};
+
+/* ---------- Paracetamol rendering ---------- */
+
+renderPCM=function(patient){
+  if(!pcmMatchesFilters()) return '';
+
+  const formulation=pcmFormFor(patient);
+  const result=calculatePCM(
+    patient,state.config,formulation
+  );
+
+  const isSR=formulation.release==='SR';
+
+  const formSelect=selectHTML(
+    'pcmForm',
+    formulation.id,
+    PCM_FORMS.map(item=>[item.id,item.l]),
+    'data-pcm-form aria-label="Paracetamol formulation"'
+  );
+
+  let options='';
+
+  if(formulation.t!=='supp'&&!isSR){
+    options+=`
+      <label class="inline-label" for="pcmTarget">Target</label>
+      ${configSelect('pcmTarget','pcmTarget',[
+        [10,'10 mg/kg/dose'],
+        [12.5,'12.5 mg/kg/dose — Q4H'],
+        [15,'15 mg/kg/dose']
+      ])}
+
+      <label class="inline-label" for="pcmDaily">
+        Daily profile
+      </label>
+      ${configSelect('pcmDaily','pcmDaily',[
+        [60,'60 mg/kg/day; up to 4 doses'],
+        [75,'75 mg/kg/day; up to 6 doses']
+      ])}`;
+  }
+
+  if(formulation.t==='syr'){
+    options+=`
+      <label class="inline-label" for="pcmStep">
+        Measuring step
+      </label>
+      ${configSelect('pcmStep','pcmStep',[
+        [.5,'0.5 mL'],
+        [.1,'0.1 mL']
+      ])}`;
+  }else if(formulation.t==='tab'&&!isSR){
+    options+=`
+      <label class="inline-label" for="pcmTabletStep">
+        Tablet increment
+      </label>
+      ${configSelect('pcmTabletStep','pcmTabletStep',[
+        [1,'Whole tablet'],
+        [.5,'Half: divisible products']
+      ])}`;
+  }
+
+  let dose='—';
+  let volume='—';
+  let frequency='—';
+  let doseNotes='';
+  let frequencyNotes='';
+  let needsCheck=false;
+
+  if(result?.sustainedRelease){
+    if(result.blocked){
+      needsCheck=true;
+      doseNotes=warning(result.reason);
+    }else{
+      dose=esc(num(result.dose)+' mg');
+      volume=esc(unitLabel(result.amount,'tab'));
+      frequency=esc(result.frequency);
+
+      doseNotes=note(
+        '665 mg/tablet × '+result.amount+' tablets.'
+      );
+
+      doseNotes+=note(
+        'Product-specific SR regimen for age ≥12 years; '+
+        'not the immediate-release mg/kg regimen.'
+      );
+
+      doseNotes+=note(
+        'Max '+num(result.dailyMaximum)+' mg = '+
+        result.maximumTablets+' tablets in any 24 hours.'
+      );
+
+      frequencyNotes=note(
+        'At least 6h apart; max 3 doses in any 24h.'
+      );
+
+      frequencyNotes+=note(
+        'Swallow whole. Do not split, crush or chew.'
+      );
+
+      if(result.ageUnconfirmed){
+        needsCheck=true;
+        doseNotes+=warning(
+          'Age not entered: confirm age ≥12 years before use.'
+        );
+      }
+    }
+  }else if(result?.neonatal){
+    needsCheck=true;
+    doseNotes=warning(
+      'Neonatal dosing requires a separate gestation/PMA profile.'
+    );
+  }else if(result){
+    dose=esc(num(result.dose)+' mg');
+
+    doseNotes=note(
+      num(result.dose/result.wt)+' mg/kg/dose'
+    );
+
+    doseNotes+=note(
+      'Max '+num(result.dailyMaximum)+' mg in any 24 hours.'
+    );
+
+    volume=esc(
+      result.amount===null
+        ? equivalentText(formulation,result.dose)
+        : unitLabel(result.amount,formulation.t)
+    );
+
+    frequency=esc(result.frequency);
+
+    frequencyNotes=note(
+      'At least '+result.interval+'h apart; max '+
+      result.maximumDoses+' doses in any 24h.'
+    );
+
+    if(result.amount===null){
+      needsCheck=true;
+      doseNotes+=warning(
+        'No matching whole/selected unit; use another strength '+
+        'or formulation.'
+      );
+    }
+
+    if(!patient.age){
+      doseNotes+=note(
+        'Age not entered: non-neonatal profile displayed.'
+      );
+    }
+  }
+
+  return `
+    <tr${needsCheck?' class="age-warn"':''}>
+      <td>
+        <div class="drug-name">
+          Paracetamol (Panadol)
+          ${isSR?'<span class="age-badge">SR</span>':''}
+          ${needsCheck?'<span class="age-badge">CHECK</span>':''}
+        </div>
+        <div class="drug-note">
+          Analgesics · Include all paracetamol-containing
+          products in the daily total.
+        </div>
+      </td>
+
+      <td>
+        <div class="form-stack">
+          ${formSelect}
+
+          ${options?`
+            <details class="sources" style="margin-top:0">
+              <summary>Dose options</summary>
+              <div class="form-stack" style="margin-top:7px">
+                ${options}
+              </div>
+            </details>
+          `:''}
+        </div>
+      </td>
+
+      <td class="dose-val">${dose}${doseNotes}</td>
+      <td class="vol-val">${volume}</td>
+      <td class="freq-val">
+        ${frequency}${frequencyNotes}
+      </td>
+    </tr>`;
+};
+
+/* ---------- Target preset selection ---------- */
+
+const setConfigBeforePresetUpdate=setConfig;
+
+setConfig=function(key,raw){
+  const accepted=setConfigBeforePresetUpdate(key,raw);
+  if(!accepted) return false;
+
+  /*
+   * Selecting the 12.5 mg/kg preset also selects its intended
+   * 75 mg/kg/day profile. The daily profile can subsequently
+   * be reduced manually if required.
+   */
+  if(key==='pcmTarget'&&Number(raw)===12.5){
+    state.config.pcmDaily=75;
+  }
+
+  return true;
+};
+
+/* ---------- Remove stale reference notes ---------- */
+
+referencesHTML=function(){
+  return `
+    <details class="sources">
+      <summary>Dosing references and profile notes</summary>
+
+      <div>
+        <a href="https://www.medicines.org.uk/emc/"
+          target="_blank" rel="noopener noreferrer">
+          UK product monographs
+        </a>
+        ·
+        <a href="https://www.cdc.gov/flu/hcp/antivirals/summary-clinicians.html"
+          target="_blank" rel="noopener noreferrer">
+          CDC influenza antivirals
+        </a>
+        ·
+        <a href="https://www.rch.org.au/clinicalguide/guideline_index/Acute_pain_management/"
+          target="_blank" rel="noopener noreferrer">
+          RCH acute pain
+        </a>
+        ·
+        <a href="https://cps.ca/en/documents/position/oral-ondansetron"
+          target="_blank" rel="noopener noreferrer">
+          CPS ondansetron
+        </a>
+        ·
+        <a href="https://www.medsafe.govt.nz/profs/Datasheet/p/panadolOsteocaplets.pdf"
+          target="_blank" rel="noopener noreferrer">
+          Panadol Osteo 665 mg
+        </a>
+      </div>
+
+      <div>
+        Immediate-release paracetamol:
+        configured default 12.5 mg/kg/dose Q4H PRN,
+        up to 75 mg/kg/day and 4000 mg/day, whichever is lower.
+        The permitted number of doses is calculated from the
+        displayed dose and daily cap, with a maximum of six.
+        Lower limits may apply according to age, product label,
+        liver disease, malnutrition and other clinical factors.
+      </div>
+
+      <div>
+        SR 665 mg uses a separate Panadol Osteo product profile:
+        age ≥12 years, 2 whole tablets per dose, three times daily,
+        6–8 hours apart, maximum 6 tablets in any 24 hours.
+        Do not reuse the immediate-release Q4H schedule.
+        Confirm that the exact supplied SR product has this label.
+      </div>
+
+      <div>
+        Paracetamol liquid preparations are listed once per
+        concentration, irrespective of bottle size.
+      </div>
+
+      <div>
+        Augmentin dosing controls: AUTO, 45 mg/kg/day and
+        90 mg/kg/day, expressed as amoxicillin.
+        AUTO remains formulation-specific.
+        Verify the amoxicillin/clavulanate ratio; the high-dose
+        14:1 formulation is not included in this formulary.
+      </div>
+
+      <div>
+        Azithromycin uses the configured 3-day regimen:
+        10 mg/kg once daily, maximum 500 mg/dose, for 3 days.
+        This is not a universal regimen for every indication.
+      </div>
+
+      <div>
+        Other supplied local profiles have not been comprehensively
+        revalidated. Solid-dose equivalents are not instructions
+        to divide capsules or suppositories. Half-tablet settings
+        apply only to products confirmed suitable for division.
+        No automatic renal adjustment is configured.
+      </div>
+
+      <div>
+        Patient inputs are stored locally in this browser.
+        Clear removes the calculator's saved patient data.
+      </div>
+    </details>`;
+};
+
+/* ---------- Storage upgrade ---------- */
+
+/*
+ * Schema 1 -> 2:
+ * - Retain patient inputs and valid formulation selections.
+ * - Apply the requested new PCM default once.
+ * - Retired Augmentin profile values fall back to AUTO.
+ *
+ * Subsequent schema-2 loads retain the user's chosen settings.
+ */
+loadState=function(){
+  try{
+    const current=JSON.parse(
+      localStorage.getItem(STORAGE_KEY)
+    );
+
+    if(current&&(current.schema===1||current.schema===2)){
+      state=validateSaved(current);
+
+      if(current.schema===1){
+        state.config.pcmTarget=12.5;
+        state.config.pcmDaily=75;
+        saveState();
+      }
+
+      return;
+    }
+  }catch(error){}
+
+  try{
+    const legacy=JSON.parse(
+      localStorage.getItem(LEGACY_KEY)
+    );
+
+    if(legacy){
+      state=migrateLegacy(legacy);
+      state.config.pcmTarget=12.5;
+      state.config.pcmDaily=75;
+      saveState();
+    }
+  }catch(error){}
+};
+
+saveState=function(){
+  try{
+    localStorage.setItem(
+      STORAGE_KEY,
+      JSON.stringify({
+        ...state,
+        schema:2
+      })
+    );
+  }catch(error){}
+};
+
+/* ---------- Updated regression tests ---------- */
+
+/*
+ * Replaces the old test runner, including its deleted bottle-ID
+ * references. Tests below are supplied for browser execution;
+ * they have not been executed here.
+ */
+runPaedTests=function(){
+  const tests=[];
+
+  const check=(test,passed)=>{
+    tests.push({test,passed:Boolean(passed)});
+  };
+
+  const patient=(wt,months=null,days=null)=>({
+    wt,
+    gender:'M',
+    date:null,
+    age:months===null?null:{
+      months,
+      days:days??Math.round(months*30.4375)
+    }
+  });
+
+  const pcmForm=id=>PCM_FORMS.find(item=>item.id===id);
+
+  const pcm=(wt,config=DEFAULT_CONFIG,id='pcm-250-liquid')=>
+    calculatePCM(patient(wt,72),config,pcmForm(id));
+
+  const drugResult=(id,wt,months,formId=null,config=DEFAULT_CONFIG)=>{
+    const drug=DRUG_MAP.get(id);
+
+    const formulation=drug.forms.find(
+      item=>item.id===formId
+    )||drug.forms[0];
+
+    return calculateDrug(
+      drug,
+      formulation,
+      patient(wt,months),
+      config
+    );
+  };
+
+  check('Reject invalid date',validDate(2025,2,29)===null);
+  check('Accept leap date',validDate(2024,2,29)!==null);
+
+  check(
+    'Calendar days ignore time of day',
+    daysBetween(
+      new Date(2026,0,1,23,59),
+      new Date(2026,0,2,0,1)
+    )===1
+  );
+
+  check(
+    'Quantisation respects maximum',
+    nearestInRange(9.9,8,9.9,.5)===9.5
+  );
+
+  check(
+    'Unachievable unit returns null',
+    nearestInRange(.4,.4,.4,1)===null
+  );
+
+  check(
+    'PCM has six preparations',
+    PCM_FORMS.length===6
+  );
+
+  check(
+    'Unique PCM form IDs',
+    new Set(PCM_FORMS.map(item=>item.id)).size===
+      PCM_FORMS.length
+  );
+
+  check(
+    'One liquid entry per concentration',
+    PCM_FORMS.filter(item=>item.t==='syr').length===2&&
+    PCM_FORMS.filter(
+      item=>item.t==='syr'&&item.c===50
+    ).length===1
+  );
+
+  check(
+    'PCM default target is 12.5 mg/kg',
+    DEFAULT_CONFIG.pcmTarget===12.5
+  );
+
+  check(
+    'PCM default daily profile is 75 mg/kg',
+    DEFAULT_CONFIG.pcmDaily===75
+  );
+
+  const standardPCM=pcm(20);
+
+  check(
+    'PCM 20 kg = 250 mg / 5 mL',
+    standardPCM.dose===250&&standardPCM.amount===5
+  );
+
+  check(
+    'PCM 12.5 preset defaults to Q4H',
+    standardPCM.frequency==='Q4H PRN'
+  );
+
+  check(
+    'PCM 20 kg allows six doses within 1500 mg/day',
+    standardPCM.maximumDoses===6&&
+    standardPCM.dailyMaximum===1500
+  );
+
+  const fifteenPCM=pcm(20,{
+    ...DEFAULT_CONFIG,
+    pcmTarget:15
+  });
+
+  check(
+    'PCM 15 mg/kg at 75 mg/kg/day allows five doses',
+    fifteenPCM.dose===300&&fifteenPCM.maximumDoses===5
+  );
+
+  const sixtyPCM=pcm(20,{
+    ...DEFAULT_CONFIG,
+    pcmDaily:60
+  });
+
+  check(
+    'PCM 60 profile retains maximum four doses',
+    sixtyPCM.maximumDoses===4
+  );
+
+  const roundedPCM=pcm(
+    16,
+    DEFAULT_CONFIG,
+    'pcm-120-liquid'
+  );
+
+  check(
+    '12.5 preset does not round above the target',
+    roundedPCM.dose<=16*12.5&&
+    roundedPCM.maximumDoses*roundedPCM.dose<=
+      roundedPCM.dailyMaximum+1e-8
+  );
+
+  check(
+    'PCM absolute daily maximum is 4000 mg',
+    pcm(100).dailyMaximum===4000
+  );
+
+  const neonatal=calculatePCM(
+    patient(3,0,10),
+    DEFAULT_CONFIG,
+    pcmForm('pcm-120-liquid')
+  );
+
+  check(
+    'Neonatal PCM remains separate',
+    neonatal.neonatal===true&&neonatal.copyable===false
+  );
+
+  const sr=calculatePCM(
+    patient(50,180),
+    DEFAULT_CONFIG,
+    pcmForm('pcm-665-sr')
+  );
+
+  check(
+    'SR calculates 2 × 665 mg = 1330 mg',
+    sr.dose===1330&&sr.amount===2
+  );
+
+  check(
+    'SR has separate frequency and daily cap',
+    sr.interval===6&&
+    sr.maximumDoses===3&&
+    sr.dailyMaximum===3990&&
+    sr.maximumTablets===6
+  );
+
+  const youngSR=calculatePCM(
+    patient(30,120),
+    DEFAULT_CONFIG,
+    pcmForm('pcm-665-sr')
+  );
+
+  check(
+    'SR below 12 years is blocked',
+    youngSR.blocked===true&&youngSR.copyable===false
+  );
+
+  check(
+    'Augmentin has exactly three dosing options',
+    AUGMENTIN_PROFILES.length===3&&
+    AUGMENTIN_PROFILES.map(([id])=>id).join(',')===
+      'auto,standard,high'
+  );
+
+  check(
+    'Augmentin retains five formulations',
+    DRUG_MAP.get('augmentin').forms.length===5
+  );
+
+  const augForm=DRUG_MAP.get('augmentin').forms.find(
+    item=>item.id==='aug-400'
+  );
+
+  const aug45=augmentinPlan(augForm,20,{
+    ...DEFAULT_CONFIG,
+    augmentinProfile:'standard'
+  });
+
+  const aug90=augmentinPlan(augForm,20,{
+    ...DEFAULT_CONFIG,
+    augmentinProfile:'high'
+  });
+
+  check(
+    'Augmentin 45: 20 kg = 450 mg BD',
+    aug45.low===450&&aug45.count===2
+  );
+
+  check(
+    'Augmentin 90: 20 kg = 900 mg BD',
+    aug90.low===900&&aug90.count===2
+  );
+
+  check(
+    'Retired Augmentin custom profile falls back to AUTO',
+    validateConfig({
+      augmentinProfile:'custom'
+    }).augmentinProfile==='auto'
+  );
+
+  const azi=drugResult(
+    'azithromycin',20,72,'azi-liquid'
+  );
+
+  check(
+    'Azithromycin is daily for three days',
+    azi.freq==='DAILY × 3 days'&&azi.courseDays===3
+  );
+
+  check(
+    'Azithromycin 20 kg = 200 mg / 5 mL per dose',
+    azi.dose==='200 mg'&&azi.vol==='5 mL'
+  );
+
+  check(
+    'Azithromycin three-day total = 600 mg / 15 mL',
+    azi.courseDose===600&&azi.courseAmount===15
+  );
+
+  const aziCapped=drugResult(
+    'azithromycin',60,180,'azi-liquid'
+  );
+
+  check(
+    'Azithromycin per-dose cap 500 mg',
+    aziCapped.dose==='500 mg'&&
+    aziCapped.courseDose===1500
+  );
+
+  check(
+    'Age is not inferred from weight',
+    drugResult(
+      'montelukast',20,null
+    ).vol==='Age not entered'
+  );
+
+  check(
+    'Oseltamivir infant 5 kg = 15 mg',
+    parseFloat(
+      drugResult('oseltamivir',5,6).dose
+    )===15
+  );
+
+  check(
+    'Oseltamivir 23 kg boundary = 45 mg',
+    parseFloat(
+      drugResult('oseltamivir',23,72).dose
+    )===45
+  );
+
+  check(
+    'Hyoscine injection does not reuse oral profile',
+    drugResult(
+      'hyoscine',20,96,'hyo-im'
+    ).dose==='IM protocol not configured'
+  );
+
+  check(
+    'Exact growth P50 boundary',
+    estimatePercentile(9.45,12,'M')===50
+  );
+
+  check(
+    'No growth extrapolation beyond 18 years',
+    interpolateGrowth(217,'M')===null
+  );
+
+  check(
+    'Valid current PCM ID is retained',
+    validateSaved({
+      pcmForm:'pcm-250-liquid',
+      pcmTouched:true
+    }).pcmTouched===true
+  );
+
+  check(
+    'Removed bottle-size PCM ID is discarded',
+    validateSaved({
+      pcmForm:'pcm-250-liquid-120',
+      pcmTouched:true
+    }).pcmTouched===false
+  );
+
+  const legacy=migrateLegacy({
+    wt:'20',
+    pcmIdx:0,
+    fs:{drug_0:1},
+    v3:{pcmTouched:true}
+  });
+
+  check(
+    'Legacy array indices are not reinterpreted',
+    legacy.patient.wt==='20'&&
+    legacy.pcmTouched===false&&
+    Object.keys(legacy.forms).length===0
+  );
+
+  console.table(tests);
+
+  const failed=tests.filter(item=>!item.passed);
+
+  if(failed.length){
+    console.error('Failed tests:',failed);
+  }else{
+    console.info('All '+tests.length+' tests passed.');
+  }
+
+  return tests;
+};
+
+window.runPaedTests=runPaedTests;
+
 /* ============================================================
    INITIALISATION
    ============================================================ */
