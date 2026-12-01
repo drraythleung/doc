@@ -499,29 +499,47 @@
   font-size: 10pt;
 }
     /* 紙張上方填入的資料＋便箋正文 */
+/* ========================================
+   右側輸出：填入資料及便箋正文
+   英文、數字：Times New Roman
+   中文：標楷體
+   ======================================== */
+
 .page .memo-value,
 .page .memo-body {
   font-family:
     "Times New Roman",
-    "PMingLiU",
-    "MingLiU",
-    "Songti TC",
-    "Noto Serif CJK TC",
+    "DFKai-SB",
+    "標楷體",
+    "BiauKai",
+    "Kaiti TC",
+    "KaiTi",
+    "楷體",
     serif;
 
   font-weight: 400;
 }
 
-/* 左側輸入框及正文輸入區 */
+/* ========================================
+   左側輸入框及正文輸入區
+   英文、數字：Arial
+   中文：新細明體
+   ======================================== */
+
 .field input,
 .field textarea {
   font-family:
-    "Times New Roman",
+    Arial,
     "PMingLiU",
+    "新細明體",
     "MingLiU",
+    "細明體",
     "Songti TC",
     "Noto Serif CJK TC",
+    "Noto Serif TC",
     serif;
+
+  font-weight: 400;
 }
   </style>
 </head>
